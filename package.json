@@ -51,7 +51,7 @@
     "format": "oxfmt"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "^5.1.2",
     "oxfmt": "^0.79.0",
     "oxlint": "^1.94.0",
