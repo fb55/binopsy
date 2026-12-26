@@ -238,12 +238,8 @@ class Custom extends Codec {
       );
       return;
     }
-    if (g.mode === "size" && (this.measure || Number.isFinite(this.size))) {
-      g.skip(
-        this.measure
-          ? g.callback(measureWith, g.k(this.measure), value)
-          : this.size,
-      );
+    if (g.mode === "size" && this.measure) {
+      g.skip(g.callback(measureWith, g.k(this.measure), value));
       return;
     }
     const bytes = g.callback(
