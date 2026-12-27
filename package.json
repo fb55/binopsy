@@ -42,7 +42,7 @@
   "scripts": {
     "prebuild": "node -e \"require('node:fs').rmSync('lib', { recursive: true, force: true })\"",
     "build": "tsc -p tsconfig.build.json --emitDeclarationOnly && rolldown src/index.ts --file lib/index.js --format esm --platform neutral --no-treeshake --comments.annotation --no-comments.jsdoc --no-comments.legal",
-    "prepack": "npm run build",
+    "prepare": "npm run build",
     "test": "vitest run",
     "coverage": "vitest run --coverage",
     "lint": "npm run build && oxlint && oxfmt --check && tsc && tsc -p test/package && npm run lint:generated",
