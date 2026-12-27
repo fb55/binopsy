@@ -11,9 +11,9 @@ export const names = [
 
 /**
  * Creates one value, also used for independent reference bytes.
- * @param name The workload.
- * @param i The sample index.
- * @param small Whether to use a small numeric array for startup verification.
+ * @param name - The workload.
+ * @param i - The sample index.
+ * @param small - Whether to use a small numeric array for startup verification.
  * @returns The canonical value.
  */
 export function sample(name, i, small = false) {
@@ -106,8 +106,8 @@ export function sample(name, i, small = false) {
 
 /**
  * A small observable result from every decoded value; identical work across libraries.
- * @param name The scenario.
- * @param value The native decoded value.
+ * @param name - The scenario.
+ * @param value - The native decoded value.
  * @returns A number accumulated by the timing loop.
  */
 export function observe(name, value) {

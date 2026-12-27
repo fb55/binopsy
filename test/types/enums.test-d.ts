@@ -66,6 +66,7 @@ describe("Enum types", () => {
     );
     const kind = enumOf(u8, Kind, enumOf.reject);
     const tag = enumOf(string(4), Tag, enumOf.keep);
+
     expectTypeOf<Output<typeof priority>>().toEqualTypeOf<
       "low" | "normal" | "high" | "reserved"
     >();
@@ -80,6 +81,7 @@ describe("Enum types", () => {
     expectTypeOf<Output<ReturnType<typeof bits<2>>>>().toEqualTypeOf<number>();
     expectTypeOf<Output<typeof u8>>().toEqualTypeOf<number>();
     expectTypeOf<Output<typeof i8>>().toEqualTypeOf<number>();
+
     enumOf(bits(1), { No: 0, Yes: 1 });
     enumOf(bits(1), { 0: "off", 1: "on" });
     enumOf(bits(1), ["off", "on"], enumOf.reject);
@@ -92,6 +94,7 @@ describe("Enum types", () => {
     const keys = enumOf(bits(5), numeric32);
     const members = enumOf(bits(1), Bit);
     const object = enumOf(bits(5), named32);
+
     expectTypeOf<Output<typeof tuple>>().toEqualTypeOf<
       (typeof tuple32)[number]
     >();
@@ -101,6 +104,7 @@ describe("Enum types", () => {
     expectTypeOf<Domain<ReturnType<typeof bits<6>>>>().toEqualTypeOf<unknown>();
     expectTypeOf<Domain<typeof u8>>().toEqualTypeOf<unknown>();
     expectTypeOf<Domain<typeof i8>>().toEqualTypeOf<unknown>();
+
     enumOf(bits(2), { A: 0, B: 1, C: 2, D: 3 });
     enumOf(bits(2), { 0: "a", 1: "b", 2: "c", 3: "d" });
     // Aliases do not invalidate complete coverage.
@@ -108,12 +112,14 @@ describe("Enum types", () => {
     const eight = ["a", "b", "c", "d", "e", "f", "g", "h"] as const;
     enumOf(bits(3), eight);
     enumOf(bits(4), [...eight, "i", "j", "k", "l", "m", "n", "o", "p"]);
+
     expectTypeOf<Domain<ReturnType<typeof bits<3>>>>().toEqualTypeOf<
       0 | 1 | 2 | 3 | 4 | 5 | 6 | 7
     >();
     expectTypeOf<Domain<ReturnType<typeof bits<4>>>>().toEqualTypeOf<
       0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15
     >();
+
     // @ts-expect-error Static coverage stops at 32 values, even for a full tuple.
     enumOf(bits(6), tuple64);
     // @ts-expect-error Seven-bit coverage also needs an explicit policy.
@@ -186,20 +192,25 @@ describe("Enum types", () => {
     // @ts-expect-error Fallback is a decoded name, not a raw value.
     enumOf(u8, ["data", "ack"], 0);
     const fallback = enumOf(u8, Kind, Kind.Unknown);
+
     expectTypeOf<Output<typeof fallback>>().toEqualTypeOf<Kind>();
   });
 
   it("preserve context, decode-only codecs and packing requirements", () => {
     const contextual = enumOf(string("length"), Tag, enumOf.reject);
+
     expectTypeOf<Context<typeof contextual>>().toEqualTypeOf<{
       length: number;
     }>();
+
     // @ts-expect-error Context is still needed.
     contextual.decode(new Uint8Array());
     // @ts-expect-error Raw values must be valid inputs to the inner codec.
     enumOf(asymmetric, ["data", "ack"], enumOf.reject);
     const read = enumOf(decoder, ["a", "b"], enumOf.reject);
+
     expectTypeOf<Input<typeof read>>().toEqualTypeOf<never>();
+
     // @ts-expect-error A decoder cannot encode its names.
     read.encode("a");
     // @ts-expect-error Bare bit fields cannot decode alone.
@@ -218,6 +229,7 @@ describe("Enum types", () => {
     // @ts-expect-error Mapping does not make a bit field standalone.
     map(bits(2), { decode: String }).decode(new Uint8Array());
     const record = bin().field("flag", literal(flag, true));
+
     expectTypeOf<Input<typeof record>>().toEqualTypeOf<{
       flag?: true | undefined;
     }>();
@@ -227,16 +239,20 @@ describe("Enum types", () => {
     const names = bin()
       .field("kind", enumOf(u8, ["data", "ack"], enumOf.reject))
       .field("body", match("kind").case("data", string(1)).otherwise(u8));
+
     expectTypeOf<Output<typeof names>>().toEqualTypeOf<
       { kind: "data"; body: string } | { kind: "ack"; body: number }
     >();
+
     const closed = bin()
       .field("kind", enumOf(u8, Kind, enumOf.reject))
       .field("body", match("kind").case(Kind.Data, string(1)).otherwise(u8));
+
     expectTypeOf<Output<typeof closed>>().toEqualTypeOf<
       | { kind: Kind.Data; body: string }
       | { kind: Kind.Unknown | Kind.Ack; body: number }
     >();
+
     const scalarCase = bin()
       .field("kind", enumOf(u8, Kind, enumOf.reject))
       .merge(
@@ -244,10 +260,12 @@ describe("Enum types", () => {
           .case(1, bin().field("text", string(1)))
           .otherwise(bin().u8("byte")),
       );
+
     expectTypeOf<Output<typeof scalarCase>>().toEqualTypeOf<
       | { kind: Kind.Data; text: string }
       | { kind: Kind.Unknown | Kind.Ack; byte: number }
     >();
+
     const open = bin()
       .field("kind", enumOf(u8, Kind, enumOf.keep))
       .field("body", match("kind").case(Kind.Data, string(1)).otherwise(u8));
@@ -255,18 +273,24 @@ describe("Enum types", () => {
     if (closedValue.kind === Kind.Data) {
       expectTypeOf(closedValue.body).toEqualTypeOf<string>();
     }
+
     expectTypeOf<Output<typeof open>>().toEqualTypeOf<
       | { kind: Kind.Data; body: string }
       | { kind: Kind.Unknown | Kind.Ack | NonNullable<number>; body: number }
     >();
+
     const remainder: Output<typeof open> = { kind: 99, body: 7 };
+
     expectTypeOf(remainder.body).toEqualTypeOf<number>();
+
     const openNames = bin()
       .field("kind", enumOf(u8, { 1: "data", 2: "ack" }, enumOf.keep))
       .field("body", match("kind").case("data", string(1)).otherwise(u8));
+
     expectTypeOf<Output<typeof openNames>>().toEqualTypeOf<
       { kind: "data"; body: string } | { kind: "ack" | number; body: number }
     >();
+
     // @ts-expect-error Enum members and their scalar value are the same case.
     match("kind").case(Kind.Data, u8).case(1, u16le);
     // @ts-expect-error The reverse order is also a duplicate.

@@ -19,6 +19,7 @@ declare const dynamicKey: "a" | "b";
 describe("Merges", () => {
   it("add the fields of a parser", () => {
     const Both = bin().u8("a").merge(bin().u8("b"));
+
     expectTypeOf<Output<typeof Both>>().toEqualTypeOf<{
       a: number;
       b: number;
@@ -37,10 +38,12 @@ describe("Merges", () => {
     const AfterPick = bin()
       .merge(bin().u8("tag").u8("omit").pick("tag"))
       .field("body", match("tag").case(1, u8));
+
     expectTypeOf<Output<typeof AfterPick>>().toEqualTypeOf<{
       tag: 1;
       body: number;
     }>();
+
     // @ts-expect-error A picked parser cannot encode.
     AfterPick.encode({ tag: 1, body: 1 });
   });
@@ -67,11 +70,13 @@ const withArray = <T extends { count: number }, I extends { count: number }>(
 describe("Groups of fields", () => {
   it("are generic functions of the parsers they extend", () => {
     const Grouped = bin().u8("count").pipe(withValues).u8("end");
+
     expectTypeOf<Output<typeof Grouped>>().toEqualTypeOf<{
       count: number;
       values: Uint8Array;
       end: number;
     }>();
+
     // @ts-expect-error `count` is missing.
     bin().u8("other").pipe(withValues);
     bin().u8("count").pipe(withArray);
@@ -85,6 +90,7 @@ describe("Groups of fields", () => {
     >(
       p: Bin<T, I>,
     ) => p.field("data", Stored);
+
     expectTypeOf<
       Output<
         ReturnType<typeof withStored<{ count: number }, { count: number }>>
@@ -104,15 +110,18 @@ describe("Picked fields", () => {
       )
       .u8("after")
       .pick("type", "after");
+
     expectTypeOf<Output<typeof Small>>().toEqualTypeOf<
       | { type: 1; after: number }
       | { type: 15; after: number }
       | { type: 26; after: number }
     >();
+
     const PickedUnion = bin()
       .u8("tag")
       .field("body", match("tag").case(1, u8).case(2, string(1)))
       .pick("tag", "body");
+
     expectTypeOf<Output<typeof PickedUnion>>().toEqualTypeOf<
       { tag: 1; body: number } | { tag: 2; body: string }
     >();
@@ -120,6 +129,7 @@ describe("Picked fields", () => {
 
   it("are optional if their names may be one of several", () => {
     const DynamicField = bin().u8(dynamicKey);
+
     expectTypeOf<Output<typeof DynamicField>>().toEqualTypeOf<
       { a: number } | { b: number }
     >();
@@ -127,12 +137,16 @@ describe("Picked fields", () => {
       a: number;
       b: number;
     }>();
+
     const DynamicPick = bin().u8("a").u8("b").pick(dynamicKey);
+
     expectTypeOf<Output<typeof DynamicPick>>().toEqualTypeOf<{
       a?: number;
       b?: number;
     }>();
+
     const CertainPick = bin().u8("a").u8("b").pick("a", dynamicKey);
+
     expectTypeOf<Output<typeof CertainPick>>().toEqualTypeOf<{
       a: number;
       b?: number;

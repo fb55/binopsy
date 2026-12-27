@@ -8,7 +8,7 @@ export const bufferOf = (v) => Buffer.from(v);
 
 /**
  * Makes a hand-written codec for a workload. Strings use standard UTF-8 APIs.
- * @param name The scenario.
+ * @param name - The scenario.
  * @returns An encoder and decoder.
  */
 export function manual(name) {
@@ -260,8 +260,8 @@ export function manual(name) {
 
 /**
  * Computes the independent reference size.
- * @param name Scenario.
- * @param value Value.
+ * @param name - Scenario.
+ * @param value - Value.
  * @returns Byte count.
  */
 function encodedSize(name, value) {

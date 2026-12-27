@@ -46,6 +46,7 @@ describe("Picked fields", () => {
 
   it("are decoded alone, stepping over the others", () => {
     const reader = new Reader(input);
+
     expect(reader.read(Record.pick("name", "last"))).toStrictEqual({
       name: "xyz",
       last: 9,
@@ -58,9 +59,12 @@ describe("Picked fields", () => {
     const Merged = bin()
       .u8("tag")
       .merge(match("tag").case(1, bin().u8("a")).case(2, bin().u8("b")));
+
     expect(Merged.fields).toStrictEqual(["tag", "a", "b"]);
+
     const wanted = new Set(["b", "c"]);
     const Picked = Merged.pick(...Merged.fields.filter((n) => wanted.has(n)));
+
     expect(Picked.fields).toStrictEqual(["b"]);
     expect(Picked.decode(hex("02 07"))).toStrictEqual({ b: 7 });
   });
@@ -73,6 +77,7 @@ describe("Picked fields", () => {
         bytes((o) => o.n * 2),
       )
       .u8("after");
+
     expect(parser.pick("after").decode(hex("01 0506 09"))).toStrictEqual({
       after: 9,
     });
@@ -82,6 +87,7 @@ describe("Picked fields", () => {
     const parser = bin()
       .field("header", bin().field("magic", literal(u8, 1)))
       .u8("a");
+
     expect(() => parser.pick("a").decode(hex("02 00"))).toThrow(
       /expected 1, got 2 in `header.magic` at offset 0/u,
     );
@@ -97,6 +103,7 @@ describe("Picked fields", () => {
       const parser = bin().merge(group).field("data", bytes("n"));
       const wire = Uint8Array.of(tag, 1, 7);
       await decodes(parser.pick("data"), wire, { data: Uint8Array.of(7) });
+
       expect(parser.pick().decode(wire)).toStrictEqual({});
       expect(parser.pick("n").decode(wire)).toStrictEqual({ n: 1 });
     },
@@ -121,6 +128,7 @@ describe("Picked fields", () => {
         bytes((o) => o.n),
       );
     const wire = Uint8Array.of(1, 2, 1, 7);
+
     expect(parser.pick().decode(wire)).toStrictEqual({});
     expect(parser.pick("data").decode(wire)).toStrictEqual({
       data: Uint8Array.of(7),
@@ -137,7 +145,9 @@ describe("Picked fields", () => {
     ["arrays", array(child, 1), ["inner", 0, "data"]],
   ])("follow regions checked in %s stepped over", async (_, field, path) => {
     const parser = bin().u8("head").field("inner", field).pick();
+
     expect(parser.decode(Uint8Array.of(9, 1, 0))).toStrictEqual({});
+
     await decodeFails(parser, "09 02 00", {
       code: "invalid",
       offset: 2,
@@ -149,6 +159,7 @@ describe("Picked fields", () => {
     const parser = bin()
       .field("data", array(sized(1, bytes(2)), 1))
       .pick();
+
     expect(() => parser.decode(Uint8Array.of(0))).toThrow(decodeError({}));
   });
 });
@@ -221,12 +232,14 @@ describe("Picked groups of nested cases", () => {
         ["a nested plain case", { ...fields, tag: 2, subtag: 1, b: 31 }],
       ])("fill in defaults and keep picked fields, in %s", async (_, input) => {
         const wire = full.encode(input);
+
         expect(full.decode(wire)).toStrictEqual({
           ...fields,
           b: 31,
           len: 2,
           ...input,
         });
+
         const extended = Uint8Array.of(1, ...wire, 55, 66, 77);
         const decoded = {
           n: 1,

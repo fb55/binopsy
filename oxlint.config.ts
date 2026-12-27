@@ -3,7 +3,7 @@ import { defineConfig } from "oxlint";
 /**
  * Rules turned off (each group says why they do not fit this code).
  *
- * @param rules The names of the rules.
+ * @param rules - The names of the rules.
  * @returns The rules, each turned off.
  */
 const off = (...rules: string[]): Record<string, "off"> =>
@@ -96,6 +96,9 @@ export default defineConfig({
         ],
       },
     ],
+
+    // A nursery rule the other packages share (the categories above leave nursery rules off).
+    "unicorn/no-useless-iterator-to-array": "error",
 
     // Binary formats are numbers and bits, and the generator's names are short (`o`, `g`, `v`).
     ...off("no-magic-numbers", "no-bitwise", "id-length"),

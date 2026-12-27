@@ -18,8 +18,8 @@ import { bytewise, collect, decodeError, hex } from "./helpers.ts";
 /**
  * `input` in chunks of `sizes`, repeated.
  *
- * @param input The bytes to split.
- * @param sizes The sizes of consecutive chunks.
+ * @param input - The bytes to split.
+ * @param sizes - The sizes of consecutive chunks.
  * @returns Views of `input` (the last one may be shorter).
  */
 function chunked(input: Uint8Array, sizes: number[]): Uint8Array[] {
@@ -63,6 +63,7 @@ describe("Streams", () => {
       name,
       data: Buffer.from(data),
     }));
+
     await expect(
       collect(Record, Readable.from([Buffer.from(input)])),
     ).resolves.toStrictEqual(buffers);
@@ -73,6 +74,7 @@ describe("Streams", () => {
       bytes(u8),
       bytewise(Uint8Array.of(2, 7, 8, 2, 9, 10, 2, 11, 12)),
     );
+
     expect(records).toStrictEqual([
       Uint8Array.of(7, 8),
       Uint8Array.of(9, 10),
@@ -92,6 +94,7 @@ describe("Streams", () => {
 
   it("fail when the input ends after a value, and stay done", async () => {
     const stream = decodeStream(u16le, [Uint8Array.of(1, 0), Uint8Array.of(2)]);
+
     await expect(stream.next()).resolves.toStrictEqual({
       value: 1,
       done: false,
@@ -121,8 +124,10 @@ describe("Streams", () => {
 
   it("reject values of no bytes", async () => {
     await expect(collect(bin(), [hex("00")])).rejects.toThrow(TypeError);
+
     // A value of no bytes, of a size not known before.
     const empty = bin().field("a", string({ terminator: 0, max: 0 }));
+
     await expect(collect(empty, [hex("00")])).rejects.toThrow(
       decodeError({ code: "invalid", offset: 0 }),
     );
@@ -140,10 +145,14 @@ describe("Streams", () => {
     }
     for await (const value of decodeStream(u8, chunks())) {
       expect(value).toBe(1);
+
       break;
     }
+
     expect(closed).toBe(1);
+
     const parser = bin().field("a", literal(u8, 1));
+
     await expect(collect(parser, chunks())).rejects.toThrow(
       /expected 1, got 2 in `a` at offset 1/u,
     );
@@ -159,6 +168,7 @@ describe("Streams", () => {
       iterator.next(),
       iterator.next(),
     ]);
+
     expect([a.value?.id, b.value?.id, c.done]).toStrictEqual([0, 1, true]);
   });
 
@@ -180,6 +190,7 @@ describe("Streams", () => {
         };
       },
     });
+
     await expect(stream.next()).rejects.toBe(primary);
     expect(closed).toBe(1);
     expect(primary.offset).toBe(77);
@@ -211,10 +222,13 @@ describe("Streams", () => {
     const done = stream.return!();
     // Exercise both schedules: release before return settles, or only afterward.
     if (!closeFirst) release();
+
     await expect(done).resolves.toStrictEqual(ended);
     expect(returned).toBe(1);
     await expect(stream.next()).resolves.toStrictEqual(ended);
+
     if (closeFirst) release();
+
     await expect(pending).resolves.toStrictEqual(ended);
     await expect(stream.next()).resolves.toStrictEqual(ended);
     expect(returned).toBe(1);
@@ -224,6 +238,7 @@ describe("Streams", () => {
     const source = Object.assign([Uint8Array.of(1, 2)], {
       [Symbol.asyncIterator]: undefined,
     });
+
     await expect(collect(u8, source)).resolves.toStrictEqual([1, 2]);
   });
 
@@ -253,8 +268,10 @@ describe("Streams", () => {
       settled = true;
     });
     await setImmediate();
+
     expect(closed).toBe(1);
     expect(settled).toBe(false);
+
     finish();
     await Promise.all([a, watched]);
   });
@@ -281,8 +298,11 @@ describe("Streams", () => {
     await setImmediate();
     const done = stream.return!();
     fail(primary);
+
     await expect(next).rejects.toBe(primary);
+
     await done;
+
     expect(closed).toBe(1);
   });
 });

@@ -100,9 +100,9 @@ export interface Matching<Tag extends string, Cs, Ctx, Allowed> extends Matched<
   /**
    * Adds a case: `codec` is used when the tag is `value`.
    *
-   * @param value The tag value: a literal string, number, bigint or boolean
+   * @param value - The tag value: a literal string, number, bigint or boolean
    *   (or an enum member) without a case yet. `1` and `"1"` are different.
-   * @param codec The codec of the case. Functions in it do not know the
+   * @param codec - The codec of the case. Functions in it do not know the
    *   fields of the parser the match is in: annotate their argument.
    * @returns A new match, with the case added.
    * @throws {Error} If `value` has a case already (when defined).
@@ -115,7 +115,7 @@ export interface Matching<Tag extends string, Cs, Ctx, Allowed> extends Matched<
    * Uses `codec` for the tag values without a case (without it, they fail to
    * decode and encode).
    *
-   * @param codec The codec of the other values.
+   * @param codec - The codec of the other values.
    * @returns A match that takes no more cases.
    */
   otherwise<C extends AnyCase>(codec: C): Matched<Tag, Cs, C, Ctx & Context<C>>;
@@ -139,7 +139,7 @@ type Selector<Ctx> =
  * A match does not know the fields of the parser it is in: annotate the
  * argument of a function tag (`(o: { kind: number }) => …`).
  *
- * @param tag The name of an earlier field, or a function of the earlier
+ * @param tag - The name of an earlier field, or a function of the earlier
  *   fields returning a string, number, bigint or boolean.
  * @returns A match without cases yet.
  * @throws {TypeError} If `tag` is not a string or a function (when defined).
@@ -204,6 +204,7 @@ export class Match extends Codec {
   }
 
   names(definite = false): string[] {
+    // oxlint-disable-next-line typescript/no-unsafe-class-instance-assignment -- Groups hold only merged matches, whose codecs are all `Parser`s (see `merged`).
     const all = (this.codecs as Parser[]).map((s) => s.names(definite));
     return [...new Set(all.flat())].filter(
       (name) => !definite || all.every((fields) => fields.includes(name)),
@@ -283,8 +284,8 @@ export class Match extends Codec {
   }
 
   /**
-   * @param g The generator of the function.
-   * @param body Emits the code of a case, given its codec and index (that of
+   * @param g - The generator of the function.
+   * @param body - Emits the code of a case, given its codec and index (that of
    *   `otherwise` is after the cases').
    */
   emitSwitch(g: Gen, body: (codec: AnyCodec, i: number) => void): void {
@@ -318,9 +319,9 @@ export class Match extends Codec {
  * Emits a match of parsers whose fields are added to a parser: the cases set
  * shared variables, which later fields read.
  *
- * @param g The generator of the function.
- * @param matched A match of parsers.
- * @param emit Emits the code of a case's parser; returns its parts.
+ * @param g - The generator of the function.
+ * @param matched - A match of parsers.
+ * @param emit - Emits the code of a case's parser; returns its parts.
  * @returns The piece of the cases (whose parts are only kept when decoding).
  */
 function emitCases(
@@ -329,6 +330,7 @@ function emitCases(
   emit: (struct: Parser) => Piece[],
 ): Piece {
   g.field = undefined;
+  // oxlint-disable-next-line typescript/no-unsafe-class-instance-assignment -- Groups hold only merged matches, whose codecs are all `Parser`s (see `merged`).
   const structs = matched.codecs as Parser[];
   const shared = new Map(matched.names().map((name) => [name, g.hoist()]));
   const branch = g.hoist();
@@ -394,9 +396,9 @@ interface Cases {
  * Builds an object: complete literals for few combinations (faster for small
  * objects), or assignments to avoid copying objects and linear case lookup.
  *
- * @param g The generator of the function.
- * @param parts The fields, and the cases of matches, in order.
- * @param into An existing object to add the fields to.
+ * @param g - The generator of the function.
+ * @param parts - The fields, and the cases of matches, in order.
+ * @param into - An existing object to add the fields to.
  * @returns An object expression, or the variable holding the object.
  */
 function objectCases(g: Gen, parts: readonly Piece[], into?: string): string {

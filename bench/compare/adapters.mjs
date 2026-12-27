@@ -92,9 +92,9 @@ const parserText = (p, key) =>
 
 /**
  * Builds schemas for the three Parser-shaped APIs.
- * @param P The library's Parser constructor.
- * @param name Scenario name.
- * @param small Use the validation array length.
+ * @param P - The library's Parser constructor.
+ * @param name - Scenario name.
+ * @param small - Use the validation array length.
  * @returns The schema.
  */
 function parserSchema(P, name, small) {
@@ -187,8 +187,8 @@ function parserSchema(P, name, small) {
 
 /**
  * Adds only bookkeeping fields required by Parser APIs.
- * @param name Scenario name.
- * @param v Canonical value.
+ * @param name - Scenario name.
+ * @param v - Canonical value.
  * @returns A native encoding input.
  */
 function parserInput(name, v) {
@@ -214,9 +214,9 @@ function parserInput(name, v) {
 
 /**
  * Composes common schemas using each library's own combinators.
- * @param api Native constructors with uniform argument order.
- * @param name Scenario name.
- * @param small Use the validation array length.
+ * @param api - Native constructors with uniform argument order.
+ * @param name - Scenario name.
+ * @param small - Use the validation array length.
  * @returns A native schema.
  */
 function composed(api, name, small) {
@@ -294,7 +294,7 @@ function composed(api, name, small) {
 
 /**
  * Returns native combinators without doing work in timed calls.
- * @param library The compositional library.
+ * @param library - The compositional library.
  * @returns Constructors for that library.
  */
 function compositionApi(library) {
@@ -364,8 +364,8 @@ const layoutPoint = () =>
 
 /**
  * Uses buffer-layout's native fixed, external-count, union, and bit layouts.
- * @param name Scenario name.
- * @param small Use the validation array length.
+ * @param name - Scenario name.
+ * @param small - Use the validation array length.
  * @returns A layout.
  */
 function layoutSchema(name, small) {
@@ -418,9 +418,9 @@ function layoutSchema(name, small) {
 
 /**
  * Produces an adapter; missing native features are explicit skips.
- * @param library The library.
- * @param name Scenario name.
- * @param small Use the validation array length.
+ * @param library - The library.
+ * @param name - Scenario name.
+ * @param small - Use the validation array length.
  * @returns Native operations and optional untimed shape conversions, or a skip reason.
  */
 export function create(library, name, small = false) {
@@ -537,8 +537,8 @@ export function create(library, name, small = false) {
 
 /**
  * Wraps typed-binary's read/write API, allocating output from its measured size.
- * @param name Scenario.
- * @param small Validation array length.
+ * @param name - Scenario.
+ * @param small - Validation array length.
  * @returns Operations.
  */
 function typedAdapter(name, small) {

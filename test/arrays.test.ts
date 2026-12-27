@@ -181,7 +181,9 @@ describe("Regions", () => {
     const parser = bin()
       .u8("n")
       .field("v", sized("n", array(u8, Infinity)));
+
     expect(parser.encode({ n: 3, v: [1] })).toStrictEqual(hex("03 01 0000"));
+
     encodeFails(
       parser,
       { n: 1, v: [1, 2] },
@@ -216,9 +218,12 @@ describe("Lengths", () => {
       )
       .pick();
     const invalid = decodeError({ code: "invalid" });
+
     expect(() => parser.decode(new Uint8Array())).toThrow(invalid);
     await expect(collect(parser, [Uint8Array.of(1)])).rejects.toThrow(invalid);
+
     const reader = new Reader(Uint8Array.of(1), 1);
+
     expect(() => reader.read(bytes(Number.MAX_SAFE_INTEGER))).toThrow(invalid);
     expect(reader.offset).toBe(1);
   });

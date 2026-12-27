@@ -211,6 +211,7 @@ describe("Fields around codecs", () => {
       .field("many", array(node, 1));
     const input = { n: 1, single: value.items[0], many: [value.items[1]] };
     const encoded = reused.encode(input);
+
     expect(reused.decode(encoded)).toStrictEqual(input);
     await expect(
       collect(reused.pick("many"), bytewise(encoded)),
@@ -231,6 +232,7 @@ describe("Fields around codecs", () => {
       .u8("c");
     parser.encode({ a: 1, b: hex("02"), c: 3 });
     parser.decode(hex("01 02 03"));
+
     expect(seen).toStrictEqual([["a"], ["a"]]);
   });
 
@@ -262,6 +264,7 @@ describe("Fields around codecs", () => {
       p: 7,
       x: hex("08 09"),
     });
+
     expect(seen).toStrictEqual(new Set(["t,a", "t,u,p"]));
   });
 
@@ -280,7 +283,9 @@ describe("Fields around codecs", () => {
       "02 05 07 00",
       { t: 2, b: 5, inner: { a: 7, x: 0 } },
     );
+
     expect(seen).toStrictEqual(new Set([7]));
+
     // A field after a group that hides one of its name.
     seen.clear();
     bin()
@@ -288,7 +293,9 @@ describe("Fields around codecs", () => {
       .u8("a")
       .field("x", spy)
       .decode(hex("02 05 07 00"));
+
     expect(seen).toStrictEqual(new Set([7]));
+
     // Items taking other cases than the ones before.
     seen.clear();
     const nested = bin()
@@ -307,6 +314,7 @@ describe("Fields around codecs", () => {
       { t: 0, u: 1, a: 7, x: 0 },
       { t: 1, z: 8, x: 0 },
     ]);
+
     expect(seen).toStrictEqual(new Set([7, "-"]));
   });
 });

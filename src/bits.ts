@@ -17,7 +17,7 @@ export type BitWidth = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 1
  * `literal` and `refine` of a bit field are bit fields too. See the README
  * section on bit fields.
  *
- * @param width The number of bits, 1 to 53.
+ * @param width - The number of bits, 1 to 53.
  * @returns A codec for direct parser fields only: not for values on their
  *   own, array items or match cases (TypeScript rejects them; from
  *   JavaScript, they throw when first used). Its `size` is `NaN`.
@@ -66,8 +66,8 @@ export class Bits extends Codec<number> {
   /**
    * The layout of a run with this field added.
    *
-   * @param previous The layout of the run before it, if any.
-   * @param order The bit order of the parser.
+   * @param previous - The layout of the run before it, if any.
+   * @param order - The bit order of the parser.
    * @returns The layout, whose `size` is the number of bytes this field adds.
    */
   layout(previous: unknown, order: Order): Layout {
@@ -93,12 +93,12 @@ export class Bits extends Codec<number> {
   }
 
   /**
-   * @param g The generator of the function.
-   * @param entries The entries of the parser.
-   * @param i The index of the first bit field.
-   * @param want Whether a field (by name and entry index) is decoded.
-   * @param parts The parts of the object, to which the fields are added.
-   * @param output The names of the fields in the object.
+   * @param g - The generator of the function.
+   * @param entries - The entries of the parser.
+   * @param i - The index of the first bit field.
+   * @param want - Whether a field (by name and entry index) is decoded.
+   * @param parts - The parts of the object, to which the fields are added.
+   * @param output - The names of the fields in the object.
    * @returns The index of the last entry of the run.
    */
   decodeRun(
@@ -146,11 +146,11 @@ export class Bits extends Codec<number> {
   }
 
   /**
-   * @param g The generator of the function.
-   * @param entries The entries of the parser.
-   * @param i The index of the first bit field.
-   * @param object The variable holding the object.
-   * @param computed The variables of computed fields, by name.
+   * @param g - The generator of the function.
+   * @param entries - The entries of the parser.
+   * @param i - The index of the first bit field.
+   * @param object - The variable holding the object.
+   * @param computed - The variables of computed fields, by name.
    * @returns The index of the last entry of the run.
    */
   encodeRun(
@@ -229,8 +229,8 @@ export class Bits extends Codec<number> {
   }
 
   /**
-   * @param entries The entries of the parser.
-   * @param i The index of the first bit field.
+   * @param entries - The entries of the parser.
+   * @param i - The index of the first bit field.
    * @returns The bit fields from `i` on that share bytes (`layout` checked
    *   their orders).
    */
@@ -252,10 +252,10 @@ export class Bits extends Codec<number> {
 }
 
 /**
- * @param at An expression of the offset of the bytes.
- * @param order The order of the bits in a byte.
- * @param offset The number of bits before the field.
- * @param width The number of bits of the field.
+ * @param at - An expression of the offset of the bytes.
+ * @param order - The order of the bits in a byte.
+ * @param offset - The number of bits before the field.
+ * @param width - The number of bits of the field.
  * @returns An expression of the unsigned integer the bits hold.
  */
 function extract(

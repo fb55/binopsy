@@ -12,8 +12,8 @@ export abstract class Wrapper extends Codec<
   protected readonly inner: AnyCodec;
 
   /**
-   * @param raw A value of the inner codec, given when the codec is defined.
-   * @param what What it is, to start the message with.
+   * @param raw - A value of the inner codec, given when the codec is defined.
+   * @param what - What it is, to start the message with.
    * @throws {RangeError} If the inner codec is an integer codec that cannot hold it.
    */
   protected fits(raw: unknown, what: string): void {
@@ -72,10 +72,10 @@ export abstract class Wrapper extends Codec<
   /**
    * Emits the checks and conversion of a decoded inner value.
    *
-   * @param g The generator of the function.
-   * @param raw An expression of the inner value.
-   * @param at An expression of the offset of the value, for errors.
-   * @param wanted Whether the value is decoded (a wrapper that checks values
+   * @param g - The generator of the function.
+   * @param raw - An expression of the inner value.
+   * @param at - An expression of the offset of the value, for errors.
+   * @param wanted - Whether the value is decoded (a wrapper that checks values
    *   checks them either way).
    * @returns An expression of the value, or "" if it is not wanted.
    */
@@ -88,8 +88,8 @@ export abstract class Wrapper extends Codec<
   /**
    * Emits the checks and conversion of a value to encode.
    *
-   * @param g The generator of the function.
-   * @param value The variable holding the value.
+   * @param g - The generator of the function.
+   * @param value - The variable holding the value.
    * @returns An expression of the inner value to write.
    */
   protected abstract writeValue(g: Gen, value: string): string;

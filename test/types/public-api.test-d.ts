@@ -44,6 +44,7 @@ describe("Parser methods", () => {
       .field("tail", bin().u32le("a"));
     type Decoded = Output<typeof Record>;
     type Encoded = Input<typeof Record>;
+
     expectTypeOf(Record.decode).returns.toEqualTypeOf<Decoded>();
     expectTypeOf(Record.decodeExact).returns.toEqualTypeOf<Decoded>();
     expectTypeOf(Record.encode).parameter(0).toEqualTypeOf<Encoded>();
@@ -52,9 +53,11 @@ describe("Parser methods", () => {
     expectTypeOf(
       new Reader(new Uint8Array()).read(Record),
     ).toEqualTypeOf<Decoded>();
+
     for await (const value of decodeStream(Record, [])) {
       expectTypeOf(value).toEqualTypeOf<Decoded>();
     }
+
     expectTypeOf(Record.fields).toEqualTypeOf<
       readonly ("n" | "items" | "tail")[]
     >();
@@ -67,17 +70,21 @@ describe("Decoder", () => {
       1: bin().u8("a"),
       2: bin().u32le("b").field("c", string(u8)),
     };
+
     expectTypeOf(
       new Reader(new Uint8Array()).read(parsers[1]),
     ).toEqualTypeOf<object>();
+
     const A = bin().u8("a");
     const B = bin().u8("a").u8("b");
     const choice: Decoder<Output<typeof A> | Output<typeof B>> =
       Math.random() > 0.5 ? A : B;
     const pair = array(choice, 2);
+
     expectTypeOf<Output<typeof pair>>().toEqualTypeOf<
       ({ a: number } | { a: number; b: number })[]
     >();
+
     // @ts-expect-error A decoder does not encode.
     choice.encode({ a: 1, b: 2 });
   });
@@ -88,6 +95,7 @@ describe("Decoding on its own", () => {
     bytes(4).decode(new Uint8Array());
     string(4).decode(new Uint8Array());
     const Terminated = string({ terminator: 0 });
+
     expectTypeOf<Context<typeof Terminated>>().toEqualTypeOf<unknown>();
   });
 

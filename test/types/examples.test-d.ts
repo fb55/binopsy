@@ -232,6 +232,7 @@ describe("The README", () => {
           .case(0, bytes(u32le))
           .case(1, fail("compressed data is not supported")),
       );
+
     expectTypeOf<Output<typeof Body>>().toEqualTypeOf<
       { compression: 0; data: Uint8Array } | { compression: 1; data: never }
     >();
@@ -248,6 +249,7 @@ describe("The README", () => {
     const Value = bin()
       .u8("type")
       .field("value", match("type").case(1, i32le).case(2, string(u32le)));
+
     expectTypeOf<Output<typeof Value>>().toEqualTypeOf<
       { type: 1; value: number } | { type: 2; value: string }
     >();
@@ -265,12 +267,16 @@ describe("The README", () => {
       { 1: "data", 2: "ack", 0x3f: "error" },
       enumOf.keep,
     );
+
     expectTypeOf<Output<typeof sparse>>().toEqualTypeOf<
       "data" | "ack" | "error" | number
     >();
+
     enumOf(u8, Kind, enumOf.reject);
     const fallback = enumOf(u8, Kind, Kind.Unknown);
+
     expectTypeOf<Output<typeof fallback>>().toEqualTypeOf<Kind>();
+
     const Tag = { Data: "DATA", Ack: "ACK!" } as const;
     enumOf(string(4), Tag, enumOf.keep);
 
@@ -279,10 +285,12 @@ describe("The README", () => {
       .field("flags", bits(6))
       .field("body", match("kind").case("data", string(u8)).case("ack", u8));
     TaggedPacket.encode({ kind: "data", flags: 1, body: "Hi" });
+
     expectTypeOf<Output<typeof TaggedPacket>>().toEqualTypeOf<
       | { kind: "data"; flags: number; body: string }
       | { kind: "ack"; flags: number; body: number }
     >();
+
     match("kind").case(Kind.Data, u8);
   });
 
@@ -345,6 +353,7 @@ describe("The README", () => {
     const Lsb = bin({ bitOrder: "lsb" })
       .field("a", bits(3))
       .field("b", bits(5));
+
     expectTypeOf<Output<typeof Lsb>>().toEqualTypeOf<{
       a: number;
       b: number;
@@ -369,11 +378,13 @@ describe("The README", () => {
             .otherwise(bin().field("payload", bytes(Infinity))),
         ),
     );
+
     expectTypeOf<Output<typeof Lenient>>().toEqualTypeOf<
       { type: 1; name: string } | { type: number; payload: Uint8Array }
     >();
 
     const reader = new Reader(new Uint8Array());
+
     expectTypeOf(reader.read(Frame)).toEqualTypeOf<Message>();
     expectTypeOf(reader.done).toEqualTypeOf<boolean>();
   });
@@ -485,6 +496,7 @@ describe("The README", () => {
     }
 
     const Width = refine(u32be, (width) => width > 0, "width must be positive");
+
     expectTypeOf<Output<typeof Width>>().toEqualTypeOf<number>();
   });
 

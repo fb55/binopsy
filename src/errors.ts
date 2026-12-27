@@ -12,7 +12,7 @@ const identifier = /^[A-Za-z_$][\w$]*$/u;
 const written = new WeakMap<Path, string>();
 
 /**
- * @param path Field names and array indexes.
+ * @param path - Field names and array indexes.
  * @returns The path as written in code, e.g. `items[1].name` or `["a b"]`.
  */
 function where(path: Path): string {
@@ -33,8 +33,8 @@ function where(path: Path): string {
 }
 
 /**
- * @param outer The location of a value.
- * @param inner A location within that value.
+ * @param outer - The location of a value.
+ * @param inner - A location within that value.
  * @returns The joined path, with its text written from both.
  */
 function nested(outer: Path, inner: Path): Path {
@@ -47,9 +47,9 @@ function nested(outer: Path, inner: Path): Path {
 }
 
 /**
- * @param detail The failure, without its location.
- * @param path The path of the value that failed, as written.
- * @param offset The offset of the value that failed (none when encoding).
+ * @param detail - The failure, without its location.
+ * @param path - The path of the value that failed, as written.
+ * @param offset - The offset of the value that failed (none when encoding).
  * @returns The detail, followed by the path (if any) and the offset (if any).
  */
 function located(detail: string, path: string, offset?: number): string {
@@ -87,14 +87,14 @@ export class DecodeError extends Error {
   /**
    * A decoding error, e.g. for a `custom` decoder to throw.
    *
-   * @param code What failed (see `code`).
-   * @param detail The failure, without its location.
-   * @param offset The offset of the value that failed. Thrown by a `custom`
+   * @param code - What failed (see `code`).
+   * @param detail - The failure, without its location.
+   * @param offset - The offset of the value that failed. Thrown by a `custom`
    *   decoder, it is in the bytes the decoder got (binopsy moves it to the
    *   input's).
-   * @param path Where the value is, in the value being decoded (binopsy
+   * @param path - Where the value is, in the value being decoded (binopsy
    *   adds the path of the field in front).
-   * @param cause The error that caused it, if any.
+   * @param cause - The error that caused it, if any.
    */
   constructor(
     code: DecodeError["code"],
@@ -129,8 +129,8 @@ export class EncodeError extends Error {
   /**
    * An encoding error (binopsy adds the path of the field that failed).
    *
-   * @param detail The failure, without its location.
-   * @param cause The error that caused it, if any.
+   * @param detail - The failure, without its location.
+   * @param cause - The error that caused it, if any.
    */
   constructor(detail: string, cause?: unknown) {
     super(detail, { cause });
@@ -144,10 +144,10 @@ type Mutable<T> = { -readonly [K in keyof T]: T[K] };
  * Locates a `DecodeError` at `path` (in front of its own) and moves it by
  * `shift`; other errors become `DecodeError`s at `offset` (and `MORE` stays).
  *
- * @param e The thrown value.
- * @param offset The offset of the value that failed (for other errors).
- * @param path The location of the value that failed.
- * @param shift The number of bytes to add to the offset of a `DecodeError`.
+ * @param e - The thrown value.
+ * @param offset - The offset of the value that failed (for other errors).
+ * @param path - The location of the value that failed.
+ * @param shift - The number of bytes to add to the offset of a `DecodeError`.
  * @returns A new `DecodeError`, or `MORE`.
  */
 export function within(
@@ -172,8 +172,8 @@ export function within(
 /**
  * Like `within`, for encoding.
  *
- * @param e The thrown value.
- * @param path The location of the value that failed.
+ * @param e - The thrown value.
+ * @param path - The location of the value that failed.
  * @returns A new `EncodeError` at `path` (followed by the error's own path).
  */
 export function encodingWithin(e: unknown, path: Path): EncodeError {

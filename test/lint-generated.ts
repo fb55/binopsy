@@ -20,6 +20,7 @@ declare module "vitest" {
 if (import.meta.main) {
   // A directory of our own: others cannot add files to it.
   const out = mkdtempSync(join(tmpdir(), "binopsy-generated-"));
+  // oxlint-disable-next-line typescript/no-deprecated -- Only one overload of `startVitest` is deprecated; the call below uses the current one.
   const { startVitest } = await import("vitest/node");
   const tests = await startVitest([], {
     provide: { generated: out },

@@ -1,8 +1,8 @@
 /**
  * Defines binopsy's formats, including the unchanged bench/parse.ts record schema.
- * @param binopsy The imported library.
- * @param name Scenario name.
- * @param small Use the validation array length.
+ * @param binopsy - The imported library.
+ * @param name - Scenario name.
+ * @param small - Use the validation array length.
  * @returns The codec.
  */
 export function schema(binopsy, name, small = false) {

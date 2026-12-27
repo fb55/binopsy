@@ -90,10 +90,10 @@ type Decoded<C, T, P> = P extends Keep
  * Names for the raw values of `codec`, or members of a TypeScript enum or
  * const object (see `enumOf`).
  *
- * @param codec The codec of the raw values, e.g. `u8` or `bits(2)`.
- * @param values The names by raw value (an array or an object), or an enum
+ * @param codec - The codec of the raw values, e.g. `u8` or `bits(2)`.
+ * @param values - The names by raw value (an array or an object), or an enum
  *   or const object. It is read when the codec is defined.
- * @param policy For unknown raw values: `enumOf.reject`, `enumOf.keep`, or a
+ * @param policy - For unknown raw values: `enumOf.reject`, `enumOf.keep`, or a
  *   name or member of `values` to decode them as.
  * @returns A codec of the names or members.
  */
@@ -130,10 +130,10 @@ function defineEnum<
  * TypeScript proves this for `bits(1)` to `bits(5)`. See the README section
  * on enums.
  *
- * @param codec The codec of the raw values, e.g. `u8` or `bits(2)`.
- * @param values The table. It is read when the codec is defined: later
+ * @param codec - The codec of the raw values, e.g. `u8` or `bits(2)`.
+ * @param values - The table. It is read when the codec is defined: later
  *   changes to it have no effect.
- * @param policy For unknown raw values: `enumOf.reject`, `enumOf.keep`, or a
+ * @param policy - For unknown raw values: `enumOf.reject`, `enumOf.keep`, or a
  *   name or member of the table to decode them as.
  * @returns A codec of the names or members.
  * @throws {TypeError} If the table is invalid (e.g. empty, or with
@@ -168,7 +168,7 @@ function numeric(key: string): boolean {
 }
 
 /**
- * @param table An array, an object of names by number, or an enum.
+ * @param table - An array, an object of names by number, or an enum.
  * @returns Maps from raw to decoded values, and back.
  */
 function normalize(table: Table): [Map<Value, Value>, Map<Value, Value>] {

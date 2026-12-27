@@ -32,20 +32,24 @@ describe("Literals and computed fields", () => {
       .field("magic", literal(string(6, { terminator: 0 }), "ustar"))
       .field("data", bytes("size"))
       .computed("size", (e) => e.data.length);
+
     expectTypeOf<Input<typeof Entry>>().toEqualTypeOf<{
       name: string;
       data: Uint8Array;
       magic?: "ustar" | undefined;
       size?: number;
     }>();
+
     Entry.encode({ name: "a.txt", data: new Uint8Array(3) });
     const LiteralTag = bin()
       .field("tag", literal(u8, 1))
       .field("body", match("tag").case(1, u8));
+
     expectTypeOf<Input<typeof LiteralTag>>().toEqualTypeOf<{
       tag?: 1 | undefined;
       body: number;
     }>();
+
     LiteralTag.encode({ body: 1 });
     bin()
       .field("tag", literal(u8, 1))
@@ -55,10 +59,12 @@ describe("Literals and computed fields", () => {
       .u8("tag")
       .field("body", match("tag").case(1, u8))
       .computed("tag", () => 1);
+
     expectTypeOf<Input<typeof ComputedTag>>().toEqualTypeOf<{
       tag?: 1;
       body: number;
     }>();
+
     ComputedTag.encode({ body: 1 });
   });
 
@@ -69,10 +75,12 @@ describe("Literals and computed fields", () => {
         "body",
         bytes((o) => o.count),
       );
+
     expectTypeOf<Input<typeof Fixed>>().toEqualTypeOf<{
       count?: 2 | undefined;
       body: Uint8Array;
     }>();
+
     Fixed.encode({ body: Uint8Array.of(1, 2) });
     Fixed.encode({ count: undefined, body: Uint8Array.of(1, 2) });
     bin()
@@ -121,10 +129,12 @@ describe("Computed fields", () => {
       .field("body", match("tag").case(1, u8).case(2, string(1)))
       .u8("length")
       .computed("length", (v) => (v.tag === 1 ? v.body : v.body.length));
+
     expectTypeOf<Input<typeof Narrowed>>().toEqualTypeOf<
       | { tag: 1; body: number; length?: number }
       | { tag: 2; body: string; length?: number }
     >();
+
     Narrowed.encode({ tag: 2, body: "x" });
   });
 
@@ -146,9 +156,11 @@ describe("Computed fields", () => {
 describe("Defaults", () => {
   it("are not given for codecs accepting undefined", () => {
     const Required = bin().field("count", undef);
+
     expectTypeOf<Input<typeof Required>>().toEqualTypeOf<{
       count: number | undefined;
     }>();
+
     // @ts-expect-error `count` is required, even if it may be undefined.
     Required.encode({});
     Required.encode({ count: undefined });

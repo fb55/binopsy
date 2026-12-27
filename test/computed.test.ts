@@ -83,6 +83,7 @@ describe("Defaults", () => {
           return 0;
         }),
       );
+
     expect(parser.encode({ count: undefined, body: hex("") })).toStrictEqual(
       hex("02"),
     );
@@ -97,6 +98,7 @@ describe("Computed fields", () => {
       .u8("size")
       .field("data", bytes("size"))
       .computed("size", (v) => v.data.length);
+
     expect(parser.encode({ data: hex("0102") })).toStrictEqual(
       hex("52494646 02 0102"),
     );
@@ -135,6 +137,7 @@ describe("Computed fields", () => {
         },
       })
       .encode({ c: 3 });
+
     expect(seen).toStrictEqual([["c"], ["c"]]);
   });
 
@@ -148,6 +151,7 @@ describe("Computed fields", () => {
         return v.d.length;
       });
     const Outer = bin().u8("tag").merge(Inner).u8("after");
+
     expect(Outer.encode({ tag: 1, d: hex("0203"), after: 9 })).toStrictEqual(
       hex("01 02 0203 09"),
     );
@@ -166,6 +170,7 @@ describe("Computed fields", () => {
           .case(2, bin().field("n", bits(8))),
       )
       .computed("n", () => 7);
+
     expect(parser.encode(Object.freeze({ tag }))).toStrictEqual(
       Uint8Array.of(tag, 7),
     );
@@ -179,6 +184,7 @@ describe("Computed fields", () => {
     const parser = bin()
       .merge(group)
       .computed("n", () => 7);
+
     expect(parser.encode({})).toStrictEqual(Uint8Array.of(7, 8));
   });
 
@@ -190,6 +196,7 @@ describe("Computed fields", () => {
     const parser = bin()
       .merge(group)
       .computed("n", () => 7);
+
     expect(parser.encode({ x: 7 })).toStrictEqual(Uint8Array.of(7, 7));
     expect(() => parser.encode({ x: 8 })).toThrow(
       /is 7, but computed as 8 in `n`/u,

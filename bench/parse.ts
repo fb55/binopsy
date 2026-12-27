@@ -83,8 +83,8 @@ console.log(`${n} records, ${(data.length / 1e6).toFixed(1)} MB`);
 /**
  * Logs the median time of 11 runs (after 3 to warm up).
  *
- * @param label The name of what is measured.
- * @param fn The code to time (its result is awaited).
+ * @param label - The name of what is measured.
+ * @param fn - The code to time (its result is awaited).
  */
 async function run(label: string, fn: () => unknown): Promise<void> {
   const times: number[] = [];
