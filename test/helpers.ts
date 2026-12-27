@@ -162,7 +162,9 @@ export function encodeFails(
   value: unknown,
   message: RegExp,
 ): void {
-  const encode = () => (codec as Codec<unknown, unknown>).encode(value);
+  function encode() {
+    return (codec as Codec<unknown, unknown>).encode(value);
+  }
 
   expect(encode).toThrow(EncodeError);
   expect(encode).toThrow(message);

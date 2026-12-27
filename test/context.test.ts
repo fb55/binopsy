@@ -21,17 +21,14 @@ import {
   type Standalone,
 } from "./helpers.ts";
 
-const itemValue = (
-  before: string,
-  n: number,
-  local: string,
-  child: string,
-) => ({
-  before: hex(before),
-  n,
-  local: hex(local),
-  child: { raw: hex(child) },
-});
+function itemValue(before: string, n: number, local: string, child: string) {
+  return {
+    before: hex(before),
+    n,
+    local: hex(local),
+    child: { raw: hex(child) },
+  };
+}
 
 describe("Fields around codecs", () => {
   it("are fallbacks for named reads after a merged match", async () => {

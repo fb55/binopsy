@@ -272,7 +272,9 @@ function extract(
   }
   const first = offset >> 3;
   const span = ((offset + width - 1) >> 3) - first + 1;
-  const byte = (k: number): string => `buf[${at} + ${first + k}]`;
+  function byte(k: number): string {
+    return `buf[${at} + ${first + k}]`;
+  }
   // The bits from `first` on, big (msb) or little (lsb) endian.
   const shift = order === "msb" ? 8 * span - (offset % 8) - width : offset % 8;
   if (span <= 4) {

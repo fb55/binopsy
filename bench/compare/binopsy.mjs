@@ -13,5 +13,6 @@ export const binopsy = await import(
     : "../../lib/index.js"
 );
 
-export const binopsySchema = (name, small = false) =>
-  schema(binopsy, name, small);
+export function binopsySchema(name, small = false) {
+  return schema(binopsy, name, small);
+}

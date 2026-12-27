@@ -13,8 +13,12 @@ import {
 } from "../../src/index.ts";
 
 // Generic functions can pass lengths on.
-export const genericLength = <T>(n: Length<T>) => sized(n, array(bytes(n), n));
-export const genericString = <T>(n: Length<T>) => string(n);
+export function genericLength<T>(n: Length<T>) {
+  return sized(n, array(bytes(n), n));
+}
+export function genericString<T>(n: Length<T>) {
+  return string(n);
+}
 
 describe("Lengths", () => {
   it("that may be one of several need everything any of them reads", () => {

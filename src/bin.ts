@@ -794,8 +794,9 @@ export class Parser extends Codec<Obj> {
       }
     }
     const parts: Piece[] = [];
-    const want = (name: string, i: number): boolean =>
-      own.has(name) || after[i].has(name);
+    function want(name: string, i: number): boolean {
+      return own.has(name) || after[i].has(name);
+    }
     const start = this.aligns ? g.let(valueOffset(g)) : "";
     for (let i = 0; i < entries.length; i++) {
       const entry = entries[i];

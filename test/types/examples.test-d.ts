@@ -114,13 +114,14 @@ const Prefix = bin().u8("kind").u16le("length");
 const Payload = bin<{ length: number }>().field("body", bytes("length"));
 const Packet = Prefix.merge(Payload); // { kind: number; length: number; body: Uint8Array }
 
-const withValues = <T extends { count: number }, I extends { count: number }>(
+function withValues<T extends { count: number }, I extends { count: number }>(
   b: Bin<T, I>,
-) =>
-  b.field(
+) {
+  return b.field(
     "values",
     bytes((o) => o.count * 2),
   );
+}
 
 const Record = bin().u8("count").pipe(withValues);
 

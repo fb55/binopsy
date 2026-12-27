@@ -49,23 +49,25 @@ describe("Merges", () => {
   });
 });
 
-const withValues = <T extends { count: number }, I extends { count: number }>(
+function withValues<T extends { count: number }, I extends { count: number }>(
   b: Bin<T, I>,
-) =>
-  b.field(
+) {
+  return b.field(
     "values",
     bytes((o) => o.count * 2),
   );
-const withArray = <T extends { count: number }, I extends { count: number }>(
+}
+function withArray<T extends { count: number }, I extends { count: number }>(
   p: Bin<T, I>,
-) =>
-  p.field(
+) {
+  return p.field(
     "values",
     array(
       bytes((o) => o.count),
       (o) => o.count,
     ),
   );
+}
 
 describe("Groups of fields", () => {
   it("are generic functions of the parsers they extend", () => {
@@ -84,12 +86,12 @@ describe("Groups of fields", () => {
 
   it("may add codecs that read fields by name", () => {
     const Stored = array(bytes("count"), "count");
-    const withStored = <
+    function withStored<
       T extends { count: number },
       I extends { count: number },
-    >(
-      p: Bin<T, I>,
-    ) => p.field("data", Stored);
+    >(p: Bin<T, I>) {
+      return p.field("data", Stored);
+    }
 
     expectTypeOf<
       Output<

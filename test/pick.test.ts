@@ -165,7 +165,7 @@ describe("Picked fields", () => {
 });
 
 // Cases have literal defaults (through `sized` and `lazy`) and computed bit fields.
-const groups = (bitOrder: "msb" | "lsb") => {
+function groups(bitOrder: "msb" | "lsb") {
   const plain = bin({ bitOrder })
     .field("a", bits(3))
     .field("b", bits(9))
@@ -209,7 +209,7 @@ const groups = (bitOrder: "msb" | "lsb") => {
       bytes((o) => o.len),
     );
   return { full, outer };
-};
+}
 
 describe("Picked groups of nested cases", () => {
   const fields = {

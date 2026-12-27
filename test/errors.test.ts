@@ -50,9 +50,9 @@ const Tree: Codec<Tree> = bin()
     ),
   );
 const cause = new Error("bad");
-const fails = () => {
+function fails(): never {
   throw cause;
-};
+}
 
 describe("Decoding errors", () => {
   it.each<

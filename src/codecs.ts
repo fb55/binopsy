@@ -739,7 +739,9 @@ function writeFirst(g: Gen, value: string, count: Primitive | number): void {
     `"expected a string, got " + String(${value})`,
   );
   const before = count instanceof Primitive ? count.size : 0;
-  const plus = (n: string): string => (before ? `${before} + ${n}` : n);
+  function plus(n: string): string {
+    return before ? `${before} + ${n}` : n;
+  }
   if (g.mode === "size") {
     g.skip(plus(g.let(`${g.k(texts.utf8.size)}(${value})`)));
     return;

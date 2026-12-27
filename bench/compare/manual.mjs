@@ -3,8 +3,12 @@ import { Buffer } from "node:buffer";
 
 const decoder = new TextDecoder("utf-8", { ignoreBOM: true });
 const encoder = new TextEncoder();
-export const textSize = (s) => Buffer.byteLength(s);
-export const bufferOf = (v) => Buffer.from(v);
+export function textSize(s) {
+  return Buffer.byteLength(s);
+}
+export function bufferOf(v) {
+  return Buffer.from(v);
+}
 
 /**
  * Makes a hand-written codec for a workload. Strings use standard UTF-8 APIs.
@@ -16,20 +20,20 @@ export function manual(name) {
     decode(bytes) {
       const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
       let o = 0;
-      const text = () => {
+      function text() {
         const n = dv.getUint32(o, true);
         o += 4;
         const s = decoder.decode(bytes.subarray(o, o + n));
         o += n;
         return s;
-      };
-      const cstring = () => {
+      }
+      function cstring() {
         const end = bytes.indexOf(0, o);
         const s = decoder.decode(bytes.subarray(o, end));
         o = end + 1;
         return s;
-      };
-      const points = (n) => {
+      }
+      function points(n) {
         const a = [];
         for (let k = 0; k < n; k++) {
           a.push({
@@ -40,7 +44,7 @@ export function manual(name) {
           o += 10;
         }
         return a;
-      };
+      }
       switch (name) {
         case "header": {
           return {
@@ -153,23 +157,23 @@ export function manual(name) {
       const bytes = new Uint8Array(size);
       const dv = new DataView(bytes.buffer);
       let o = 0;
-      const text = (s) => {
+      function text(s) {
         const n = textSize(s);
         dv.setUint32(o, n, true);
         o += 4;
         encoder.encodeInto(s, bytes.subarray(o));
         o += n;
-      };
-      const cstring = (s) => {
+      }
+      function cstring(s) {
         o += encoder.encodeInto(s, bytes.subarray(o)).written;
         bytes[o++] = 0;
-      };
-      const point = (p) => {
+      }
+      function point(p) {
         dv.setFloat32(o, p.x, true);
         dv.setFloat32(o + 4, p.y, true);
         dv.setUint16(o + 8, p.id, true);
         o += 10;
-      };
+      }
       switch (name) {
         case "header": {
           dv.setUint32(0, value.magic, true);

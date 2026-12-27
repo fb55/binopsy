@@ -22,9 +22,9 @@ import {
 } from "../src/index.ts";
 import { hex } from "./helpers.ts";
 
-const boom = (): never => {
+function boom(): never {
   throw new Error("boom");
-};
+}
 
 describe("Sizes", () => {
   it("skip computations and conversions that sizes do not depend on", () => {
@@ -65,12 +65,12 @@ describe("Sizes", () => {
 
   it("skip the checks of encoding, and items of fixed sizes", () => {
     let calls = 0;
-    const count =
-      <T>(result: T) =>
-      (): T => {
+    function count<T>(result: T) {
+      return (): T => {
         calls++;
         return result;
       };
+    }
     const codec = bin()
       .u8("n")
       .field("a", refine(bytes("n"), count(true)))

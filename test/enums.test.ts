@@ -386,14 +386,15 @@ describe("Enums", () => {
     "recognize complete 32-value %s tables at runtime",
     async (form) => {
       const names = Array.from({ length: 32 }, (_, i) => `v${i}`);
-      const table = (values: readonly string[]) =>
-        form === "tuple"
+      function table(values: readonly string[]) {
+        return form === "tuple"
           ? values
           : Object.fromEntries<string | number>(
               values.map((name, i) =>
                 form === "numeric" ? [i, name] : [name, i],
               ),
             );
+      }
       const codec = bin().field("value", define(bits(5), table(names)));
       await roundtrip(codec, "f8", { value: form === "named" ? 31 : "v31" });
 

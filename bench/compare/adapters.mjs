@@ -85,10 +85,11 @@ export const libraries = [
   "@solana/buffer-layout",
 ];
 
-const parserText = (p, key) =>
-  p
+function parserText(p, key) {
+  return p
     .uint32le(`${key}Length`)
     .string(key, { length: `${key}Length`, encoding: "utf8" });
+}
 
 /**
  * Builds schemas for the three Parser-shaped APIs.
@@ -98,7 +99,9 @@ const parserText = (p, key) =>
  * @returns The schema.
  */
 function parserSchema(P, name, small) {
-  const point = () => new P().floatle("x").floatle("y").uint16le("id");
+  function point() {
+    return new P().floatle("x").floatle("y").uint16le("id");
+  }
   switch (name) {
     case "header": {
       return new P()
@@ -234,7 +237,9 @@ function composed(api, name, small) {
     f32,
     f64,
   } = api;
-  const point = () => struct({ x: f32, y: f32, id: u16 });
+  function point() {
+    return struct({ x: f32, y: f32, id: u16 });
+  }
   switch (name) {
     case "header": {
       return struct({
@@ -359,8 +364,9 @@ function compositionApi(library) {
   };
 }
 
-const layoutPoint = () =>
-  layout_struct([layout_f32("x"), layout_f32("y"), layout_u16("id")]);
+function layoutPoint() {
+  return layout_struct([layout_f32("x"), layout_f32("y"), layout_u16("id")]);
+}
 
 /**
  * Uses buffer-layout's native fixed, external-count, union, and bit layouts.
@@ -514,7 +520,9 @@ export function create(library, name, small = false) {
       : library === "restructure"
         ? "version"
         : "tag";
-  const nativeTag = (tag, data) => ({ [key]: tag, data });
+  function nativeTag(tag, data) {
+    return { [key]: tag, data };
+  }
   return {
     decode: (b) =>
       library === "restructure" ? codec.fromBuffer(b) : codec.decode(b),
