@@ -127,13 +127,23 @@ export default defineConfig({
     ),
     // Async functions without `await` return their values and errors as promises.
     ...off("require-await", "typescript/require-await"),
+    // Ceilings at today's largest in src: `decodeWith` (custom.ts), the stream's
+    // decoder (stream.ts), a function of bits.ts, and codecs.ts. Lower them as code is split.
+    "max-params": ["error", 6],
+    "max-statements": ["error", 33],
+    "max-lines-per-function": [
+      "error",
+      { max: 71, skipBlankLines: true, skipComments: true },
+    ],
+    "max-classes-per-file": ["error", 10],
+    // Files over 500 lines need a strong reason.
+    "max-lines": [
+      "error",
+      { max: 500, skipBlankLines: true, skipComments: true },
+    ],
     // Sizes, and orders that do not follow the code's structure.
     ...off(
-      "max-params",
-      "max-statements",
-      "max-lines",
-      "max-lines-per-function",
-      "max-classes-per-file",
+      // The rule does not say how deep a call is, so it has no ceiling to keep.
       "unicorn/max-nested-calls",
       "sort-keys",
       "no-use-before-define",
@@ -158,7 +168,6 @@ export default defineConfig({
       "jsdoc/require-param-type",
       "jsdoc/require-returns-type",
       "jsdoc/require-yields-type",
-      "jsdoc/require-throws-type",
       "typescript/prefer-readonly-parameter-types",
       "typescript/no-unsafe-type-assertion",
       "typescript/no-non-null-assertion",
@@ -212,6 +221,17 @@ export default defineConfig({
         "typescript/no-unsafe-member-access",
         "typescript/no-unsafe-return",
       ),
+    },
+    {
+      // Statement counts and lengths of test suites and benchmarks say little.
+      files: ["test/**", "bench/**"],
+      rules: off("max-statements", "max-lines-per-function"),
+    },
+    {
+      // The codecs, one class per kind; `Parser`, whose methods each add a
+      // kind of field; and the adapters, one per compared library.
+      files: ["src/codecs.ts", "src/bin.ts", "bench/compare/adapters.mjs"],
+      rules: off("max-lines"),
     },
     {
       // Tests rely on inferred types (codecs' types are long).
