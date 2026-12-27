@@ -27,7 +27,6 @@
   },
   "files": [
     "lib",
-    "src",
     "CHANGELOG.md"
   ],
   "type": "module",
