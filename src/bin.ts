@@ -4,6 +4,7 @@
  */
 import {
   Codec,
+  fillIn,
   writeValue,
   type AnyCase,
   type AnyCodec,
@@ -939,10 +940,7 @@ export class Parser extends Codec<Obj> {
           computed.get(name) ?? `${object}[${JSON.stringify(name)}]`,
           "let",
         );
-        const { preset } = codec;
-        if (preset) {
-          g.line(`if (${v} === undefined) ${v} = ${g.k(preset.value)};`);
-        }
+        if (codec.preset) fillIn(g, codec, v);
         writeValue(g, codec, v);
         g.fields.set(name, v);
       } else {
