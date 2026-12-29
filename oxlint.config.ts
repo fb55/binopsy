@@ -104,7 +104,7 @@ export default defineConfig({
       },
     ],
 
-    // A nursery rule the other packages share (the categories above leave nursery rules off).
+    // A nursery rule, which the categories above leave off.
     "unicorn/no-useless-iterator-to-array": "error",
 
     // Binary formats are numbers and bits, and the generator's names are short (`o`, `g`, `v`).
