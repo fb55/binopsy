@@ -87,6 +87,7 @@ describe("Large parsers", () => {
 
   it("of a match of fifty cases give a union of fifty variants", () => {
     type FiftyT = Output<typeof Fifty>;
+
     expectTypeOf<Input<typeof Fifty>>().toEqualTypeOf<FiftyT>();
     expectTypeOf<
       number extends FiftyT["tag"] ? true : false

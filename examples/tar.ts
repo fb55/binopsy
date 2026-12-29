@@ -37,8 +37,8 @@ import {
 /**
  * A number written as octal digits into `length` bytes, followed by `end`.
  *
- * @param length The size of the field in bytes.
- * @param end The characters after the digits.
+ * @param length - The size of the field in bytes.
+ * @param end - The characters after the digits.
  * @returns A codec of the number.
  */
 function octal(length: number, end = "\0"): Codec<number> {
@@ -93,7 +93,7 @@ export const Entry = bin()
  * The bytes of an entry; the checksum is the sum of the header's bytes, with
  * its own counted as spaces.
  *
- * @param entry The fields of the entry, without its checksum.
+ * @param entry - The fields of the entry, without its checksum.
  * @returns The header block, then the data padded to whole blocks.
  */
 export function pack(entry: Omit<Input<typeof Entry>, "checksum">): Uint8Array {
@@ -141,8 +141,8 @@ function* entries(path: string, archive: Stats): Generator<Uint8Array> {
 /**
  * The archive of `paths`.
  *
- * @param paths The files and directories to archive.
- * @param archive The file of the archive, which is left out (also through hard links).
+ * @param paths - The files and directories to archive.
+ * @param archive - The file of the archive, which is left out (also through hard links).
  * @yields The entries of `paths`, then the two zero blocks that end an archive.
  */
 function* tarball(paths: string[], archive: Stats): Generator<Uint8Array> {
@@ -154,7 +154,7 @@ function* tarball(paths: string[], archive: Stats): Generator<Uint8Array> {
 }
 
 /**
- * @param text Text from an archive.
+ * @param text - Text from an archive.
  * @returns The text with control characters escaped, so that printing it
  *   cannot move the cursor or start new lines.
  */

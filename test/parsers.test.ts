@@ -169,6 +169,7 @@ describe("Padding", () => {
 
   it("are zeros when encoding into any buffer", () => {
     const into = new Uint8Array(8).fill(0xff);
+
     expect(Chunk.encodeInto({ data: "a" }, into)).toBe(4);
     expect(into).toStrictEqual(hex("01 61 0000 ffffffff"));
     expect(bin().u8("a").align(4).size).toBe(4);
@@ -181,9 +182,12 @@ describe("Padding", () => {
 describe("Literals", () => {
   it("compare as Object.is", () => {
     const zero = literal(f64le, -0);
+
     expect(zero.decode(zero.encode(undefined))).toBe(-0);
     expect(() => zero.decode(f64le.encode(0))).toThrow(/expected 0, got 0/u);
+
     const nan = literal(f64le, Number.NaN);
+
     expect(nan.decode(nan.encode(undefined))).toBeNaN();
   });
 });
@@ -191,6 +195,7 @@ describe("Literals", () => {
 describe("Refinements", () => {
   it("check values when decoding and encoding", () => {
     const Small = refine(u8, (n) => n <= 2, "expected at most 2");
+
     expect(Small.decode(hex("02"))).toBe(2);
     expect(() => Small.decode(hex("03"))).toThrow(/expected at most 2/u);
     expect(() => Small.encode(3)).toThrow(/expected at most 2/u);

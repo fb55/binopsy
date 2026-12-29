@@ -146,6 +146,7 @@ describe("Bit fields", () => {
       const narrow = prefix.field("tail", bits(5));
       const wide = prefix.field("tail", bits(13));
       const aligned = prefix.u8("tail");
+
       expect([prefix.size, narrow.size, wide.size, aligned.size]).toStrictEqual(
         [1, 1, 2, 2],
       );
@@ -221,7 +222,9 @@ describe("Bit fields", () => {
               bit << (bitOrder === "msb" ? 7 - (offset % 8) : offset % 8);
           }
         }
+
         expect(parser.encode(value)).toStrictEqual(wire);
+
         await decodes(parser, wire, value);
       },
     );
@@ -251,19 +254,25 @@ describe("Bit fields", () => {
       const part = bin({ bitOrder }).field("b", bits(1));
       const first = bin({ bitOrder }).field("a", bits(1));
       const plain = first.merge(part).field("c", bits(6));
+
       expect(plain.size).toBe(1);
       expect(plain.encode({ a: 1, b: 1, c: 1 })).toStrictEqual(
         Uint8Array.of(bitOrder === "msb" ? 193 : 7),
       );
+
       const wire = bitOrder === "msb" ? "80 80 04" : "01 01 01";
       const value = { a: 1, b: 1, c: 1 };
       const computed = first
         .merge(part.computed("b", () => 1))
         .field("c", bits(6));
+
       expect(computed.size).toBe(3);
+
       await roundtrip(computed, wire, value, { a: 1, c: 1 });
       const picked = first.merge(part.pick("b")).field("c", bits(6));
+
       expect(picked.size).toBe(3);
+
       await decodes(picked, hex(wire), value);
     },
   );
@@ -271,6 +280,7 @@ describe("Bit fields", () => {
   it("of different orders do not share bytes", () => {
     const first = bin().field("a", bits(1));
     const part = bin({ bitOrder: "lsb" }).field("b", bits(1));
+
     expect(() => first.merge(part)).toThrow(/different orders/u);
     expect(
       first.merge(part.computed("b", () => 1)).encode({ a: 1 }),

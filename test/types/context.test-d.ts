@@ -30,10 +30,12 @@ describe("Lengths, conditions and functions", () => {
         "values",
         bytes((o) => (o.count > 5 ? 11 : 10)),
       );
+
     expectTypeOf<Output<typeof Ratings>>().toEqualTypeOf<{
       count: number;
       values: Uint8Array;
     }>();
+
     // @ts-expect-error `name` is not a number field.
     bin().field("name", string(u32le)).field("data", bytes("name"));
     // @ts-expect-error `cuont` is not a field.
@@ -69,7 +71,9 @@ describe("Lengths, conditions and functions", () => {
 
   it("are requirements of their codecs, kept by wrappers", () => {
     const Stored = bytes("count");
+
     expectTypeOf<Context<typeof Stored>>().toEqualTypeOf<{ count: number }>();
+
     // @ts-expect-error `count` is a string.
     bin().field("count", string(1)).field("data", Stored);
     bin()
@@ -85,31 +89,41 @@ describe("Lengths, conditions and functions", () => {
     // @ts-expect-error `count` is missing.
     bin().field("a", Mapped);
     const InArray = array(bytes("width"), "count");
+
     expectTypeOf<Context<typeof InArray>>().toEqualTypeOf<
       { width: number } & { count: number }
     >();
+
     const InRegion = sized("limit", bytes("width"));
+
     expectTypeOf<Context<typeof InRegion>>().toEqualTypeOf<
       { width: number } & { limit: number }
     >();
+
     const NamedWhen = when("flag", bytes("size"));
+
     expectTypeOf<Context<typeof NamedWhen>>().toEqualTypeOf<
       { size: number } & { flag: unknown }
     >();
+
     bin().u8("size").u8("flag").field("v", NamedWhen);
     const CallbackWhen = when(
       (o: { flag: boolean }) => o.flag,
       bytes((o: { size: number }) => o.size),
     );
+
     expectTypeOf<Context<typeof CallbackWhen>>().toEqualTypeOf<
       { flag: boolean } & { size: number }
     >();
+
     const Dependent = bin<{ count: number }>().field("value", bytes("count"));
     const Nested = bin().u8("count").field("region", sized(4, Dependent));
+
     expectTypeOf<Output<typeof Nested>>().toEqualTypeOf<{
       count: number;
       region: { value: Uint8Array };
     }>();
+
     // @ts-expect-error `count` is missing.
     bin().field("region", sized(4, Dependent));
   });
@@ -127,6 +141,7 @@ describe("Lengths, conditions and functions", () => {
       .field("refine", refine(bytes((o) => o.size), (b) => b.length > 0))
       .field("literal", literal(string((o) => o.size), "MAGIC"))
       .field("nested", sized("size", array(optional(u8, bytes((o) => o.size)), "count")));
+
     expectTypeOf<Output<typeof Wrapped>>().toEqualTypeOf<{
       size: number;
       count: number;

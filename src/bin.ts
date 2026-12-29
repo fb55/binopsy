@@ -261,7 +261,7 @@ export interface Struct<T, I = T, Ctx = unknown> extends Codec<T, I, Ctx> {
    * returned). Without names, it steps over whole values, e.g. to count them.
    * The result only decodes, and takes no more fields.
    *
-   * @param names The fields to decode.
+   * @param names - The fields to decode.
    * @returns A parser decoding objects of the named fields.
    * @throws {Error} If the parser has no field of a name (when defined).
    * @example
@@ -291,8 +291,8 @@ export interface Bin<T, I = T, Ctx = unknown>
    * fields filled in). A match on an earlier field makes the objects a union,
    * with a variant for each case.
    *
-   * @param name The name of the field, unique in the parser.
-   * @param codec The codec of its value.
+   * @param name - The name of the field, unique in the parser.
+   * @param codec - The codec of its value.
    * @returns A new parser, with the field added.
    * @throws {Error} If the parser has a field `name` (when defined), or, from
    *   JavaScript, if `codec` reads a field that is not before it (when first
@@ -327,7 +327,7 @@ export interface Bin<T, I = T, Ctx = unknown>
    * merged parser may read fields of this one, which it declares:
    * `bin<{ length: number }>()`.
    *
-   * @param other A parser, or a match of parsers.
+   * @param other - A parser, or a match of parsers.
    * @returns A new parser, with the fields added.
    * @throws {Error} If a field name is taken (the cases of one match may
    *   share names), or adjoining bit fields have different orders (when
@@ -366,7 +366,7 @@ export interface Bin<T, I = T, Ctx = unknown>
   /**
    * Skips `size` bytes: decoding steps over them, and encoding writes zeros.
    *
-   * @param size The number of bytes.
+   * @param size - The number of bytes.
    * @returns A new parser.
    * @throws {RangeError} If `size` is not a non-negative safe integer.
    */
@@ -376,7 +376,7 @@ export interface Bin<T, I = T, Ctx = unknown>
    * Skips to the next multiple of `size` bytes from the start of the parser
    * (a merged parser counts from its own start); encoding writes zeros.
    *
-   * @param size The alignment in bytes.
+   * @param size - The alignment in bytes.
    * @returns A new parser.
    * @throws {RangeError} If `size` is not a positive safe integer.
    * @example
@@ -389,7 +389,7 @@ export interface Bin<T, I = T, Ctx = unknown>
    * Calls `f` with this parser: for a group of fields used in several
    * parsers.
    *
-   * @param f A function adding fields to a parser. Give lengths in it as
+   * @param f - A function adding fields to a parser. Give lengths in it as
    *   functions: names cannot be checked against a type parameter.
    * @returns What `f` returns.
    * @example
@@ -409,8 +409,8 @@ export interface Bin<T, I = T, Ctx = unknown>
    * literals), and must not return `undefined`. The parser takes no more
    * fields.
    *
-   * @param name The field to compute.
-   * @param compute Computes the field from the value being encoded.
+   * @param name - The field to compute.
+   * @param compute - Computes the field from the value being encoded.
    * @returns A parser that computes the field.
    * @throws {Error} If the parser has no field `name` (when defined).
    * @example
@@ -430,7 +430,7 @@ export interface Bin<T, I = T, Ctx = unknown>
    * function gets the value without any of the computed fields, so they do
    * not see each other's results. The parser takes no more fields.
    *
-   * @param fields The function computing each field, by name.
+   * @param fields - The function computing each field, by name.
    * @returns A parser that computes the fields.
    * @throws {Error} If the parser has no field of a name (when defined).
    * @example
@@ -470,7 +470,7 @@ export interface BinOptions {
  * Lengths, counts, tags and conditions may name earlier fields, which
  * TypeScript checks.
  *
- * @param options `bitOrder`: whether bit fields take the most (`"msb"`, the
+ * @param options - `bitOrder`: whether bit fields take the most (`"msb"`, the
  *   default) or the least (`"lsb"`) significant bits of a byte first.
  * @returns A parser without fields.
  * @throws {TypeError} If an option is unknown or invalid.
@@ -489,7 +489,7 @@ export function bin(options?: BinOptions): Bin<{}, {}>;
  * An empty parser that reads fields `Ctx` of the parser it is merged into
  * (or is a match case of).
  *
- * @param options `bitOrder`: whether bit fields take the most (`"msb"`, the
+ * @param options - `bitOrder`: whether bit fields take the most (`"msb"`, the
  *   default) or the least (`"lsb"`) significant bits of a byte first.
  * @returns A parser without fields, whose codecs may read the fields `Ctx`.
  * @throws {TypeError} If an option is unknown or invalid.
@@ -528,8 +528,8 @@ export type Entry =
   | { readonly kind: "pad"; readonly size: number; readonly align: boolean };
 
 /**
- * @param entry An entry of a parser.
- * @param definite Whether to leave out the fields of only some cases.
+ * @param entry - An entry of a parser.
+ * @param definite - Whether to leave out the fields of only some cases.
  * @returns The names of the fields it adds, each once.
  */
 function names(entry: Entry, definite = false): string[] {
@@ -543,10 +543,10 @@ function names(entry: Entry, definite = false): string[] {
 /**
  * Also checks that no name is taken.
  *
- * @param entry The entry being added.
- * @param own The names of the fields before it.
- * @param definite Those of them set whatever the cases of matches.
- * @param reads Dependencies not already supplied by earlier fields.
+ * @param entry - The entry being added.
+ * @param own - The names of the fields before it.
+ * @param definite - Those of them set whatever the cases of matches.
+ * @param reads - Dependencies not already supplied by earlier fields.
  */
 function addNames(
   entry: Entry,
@@ -634,7 +634,7 @@ export class Parser extends Codec<Obj> {
   }
 
   /**
-   * @param definite Whether to leave out the fields of only some cases.
+   * @param definite - Whether to leave out the fields of only some cases.
    * @returns The names in order (if it decodes some fields, those).
    */
   names(definite = false): string[] {
@@ -763,9 +763,9 @@ export class Parser extends Codec<Obj> {
   /**
    * Fields that `later` names are decoded too, but not returned.
    *
-   * @param g The generator of the function.
-   * @param wanted The names of the fields in the object.
-   * @param later The names of the fields that entries after these read.
+   * @param g - The generator of the function.
+   * @param wanted - The names of the fields in the object.
+   * @param later - The names of the fields that entries after these read.
    * @returns The parts of the object, in order.
    */
   decodeFields(
@@ -794,8 +794,9 @@ export class Parser extends Codec<Obj> {
       }
     }
     const parts: Piece[] = [];
-    const want = (name: string, i: number): boolean =>
-      own.has(name) || after[i].has(name);
+    function want(name: string, i: number): boolean {
+      return own.has(name) || after[i].has(name);
+    }
     const start = this.aligns ? g.let(valueOffset(g)) : "";
     for (let i = 0; i < entries.length; i++) {
       const entry = entries[i];
@@ -826,9 +827,9 @@ export class Parser extends Codec<Obj> {
   /**
    * For a parser merged into another: its own fields stay its own.
    *
-   * @param g The generator of the function.
-   * @param wanted The names of the fields in the object.
-   * @param later The names of the fields that entries after the group read.
+   * @param g - The generator of the function.
+   * @param wanted - The names of the fields in the object.
+   * @param later - The names of the fields that entries after the group read.
    * @returns The parts of the object, in order.
    */
   decodeGroup(
@@ -878,9 +879,9 @@ export class Parser extends Codec<Obj> {
   }
 
   /**
-   * @param g The generator of the function.
-   * @param object The variable of the object.
-   * @param supplied The variables of fields computed around it, by name.
+   * @param g - The generator of the function.
+   * @param object - The variable of the object.
+   * @param supplied - The variables of fields computed around it, by name.
    */
   encodeFields(
     g: Gen,
@@ -952,9 +953,9 @@ export class Parser extends Codec<Obj> {
 }
 
 /**
- * @param g The generator of the function.
- * @param entry The bytes: a number of them, or an alignment.
- * @param start The variable of the offset of the parser in the value.
+ * @param g - The generator of the function.
+ * @param entry - The bytes: a number of them, or an alignment.
+ * @param start - The variable of the offset of the parser in the value.
  */
 function pad(
   g: Gen,
@@ -972,7 +973,7 @@ function pad(
 }
 
 /**
- * @param g The generator of the function.
+ * @param g - The generator of the function.
  * @returns An expression of the offset in the value (when encoding, from
  *   `w.base`, which a growing writer moves).
  */
@@ -1001,9 +1002,9 @@ export interface Field {
 /**
  * Merged matches build objects of their own variants.
  *
- * @param g The generator of the function.
- * @param parts The fields in order.
- * @param into An existing object to add the fields to.
+ * @param g - The generator of the function.
+ * @param parts - The fields in order.
+ * @param into - An existing object to add the fields to.
  * @returns An object expression, or the variable holding the object.
  */
 export function objectOf(
@@ -1024,9 +1025,9 @@ export function objectOf(
 }
 
 /**
- * @param value The object being encoded.
- * @param keys The fields to take, if `value` has them.
- * @param supplied Values of fields computed around it, which take precedence.
+ * @param value - The object being encoded.
+ * @param keys - The fields to take, if `value` has them.
+ * @param supplied - Values of fields computed around it, which take precedence.
  * @returns A new object, for computations.
  */
 function project(
@@ -1046,8 +1047,8 @@ function project(
 }
 
 /**
- * @param entries The entries of a parser.
- * @param i The index of a field.
+ * @param entries - The entries of a parser.
+ * @param i - The index of a field.
  * @returns The bytes the fixed-size fields from `i` on take, and the fields
  *   (for errors).
  */
@@ -1069,7 +1070,7 @@ const ParserWithNumbers = /* @__PURE__ */ (() => {
   for (const [name, codec] of Object.entries(primitives)) {
     Object.defineProperty(Parser.prototype, name, {
       value(this: Parser, field: string) {
-        return this.field(field, codec as AnyCodec);
+        return this.field(field, codec);
       },
     });
   }

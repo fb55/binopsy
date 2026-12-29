@@ -66,7 +66,12 @@ export abstract class Codec<
   #encoder: Encoder | undefined;
   #sizer: Encoder | undefined;
 
-  /** @internal */
+  /**
+   * @param size - The size of every value in bytes, or `NaN` if it varies.
+   * @param checks - Whether decoding checks something.
+   * @param reads - The fields of the parser around it that it reads.
+   * @internal
+   */
   constructor(size: number, checks = false, reads: Reads = []) {
     if (size > Number.MAX_SAFE_INTEGER) {
       throw new RangeError(`a size of ${size} bytes is not a safe integer`);
@@ -99,8 +104,8 @@ export abstract class Codec<
    * Emits code filling in the value in variable `value` with its default, if
    * it is omitted (only for codecs that `fills`).
    *
-   * @param _g The generator of the function.
-   * @param _value The variable holding the value.
+   * @param _g - The generator of the function.
+   * @param _value - The variable holding the value.
    * @internal
    */
   emitFill(_g: Gen, _value: string): void {
@@ -122,8 +127,8 @@ export abstract class Codec<
    * Emits the body of this codec's function; when decoding, returns the
    * expression of its value.
    *
-   * @param g The generator of the function.
-   * @param selection What the function decodes (when encoding, "all").
+   * @param g - The generator of the function.
+   * @param selection - What the function decodes (when encoding, "all").
    * @returns The expression of the value, or "" if none is decoded.
    * @internal
    */
@@ -136,8 +141,8 @@ export abstract class Codec<
   /**
    * Decodes the value at `offset` of `bytes`; bytes after it are ignored.
    *
-   * @param bytes The input.
-   * @param offset Where the value starts (default 0).
+   * @param bytes - The input.
+   * @param offset - Where the value starts (default 0).
    * @returns The value (never a part of one: decoding throws instead).
    * @throws {DecodeError} If the input ends inside the value or holds an
    *   invalid one, with the `code`, `path` and `offset` of the failure.
@@ -152,8 +157,8 @@ export abstract class Codec<
    * Decodes the value at `offset` of `bytes`, which must end with it: for
    * files and messages that hold one value.
    *
-   * @param bytes The input.
-   * @param offset Where the value starts (default 0).
+   * @param bytes - The input.
+   * @param offset - Where the value starts (default 0).
    * @returns The value.
    * @throws {DecodeError} As `decode` does, and with the code `"invalid"` at
    *   the first byte after the value if there are any.
@@ -181,7 +186,7 @@ export abstract class Codec<
    * Encodes `value`, after checking that it fits the format. Counts and sizes
    * read before a value are written from the value.
    *
-   * @param value The value to encode (it is not changed).
+   * @param value - The value to encode (it is not changed).
    * @returns A view of the bytes, in an `ArrayBuffer`. Small results share a
    *   buffer with other results (as Node.js does for small `Buffer`s), but
    *   are never overwritten: `slice()` one for a buffer of its own. Each
@@ -217,10 +222,10 @@ export abstract class Codec<
   /**
    * Encodes `value` into `bytes` at `offset`, with the checks of `encode`.
    *
-   * @param value The value to encode; no part of it may be a view of `bytes`.
-   * @param bytes The buffer to write to, which may be shared memory. It does
+   * @param value - The value to encode; no part of it may be a view of `bytes`.
+   * @param bytes - The buffer to write to, which may be shared memory. It does
    *   not grow.
-   * @param offset Where the value starts (default 0).
+   * @param offset - Where the value starts (default 0).
    * @returns The offset after the value.
    * @throws {EncodeError} If the value cannot be encoded, or does not fit in
    *   `bytes`. Part of it may have been written.
@@ -244,7 +249,7 @@ export abstract class Codec<
    * returns its `size` without looking at the value. Most checks of encoding
    * are skipped, so encoding may still fail.
    *
-   * @param value The value to measure.
+   * @param value - The value to measure.
    * @returns The number of bytes `encode` writes for it.
    * @throws {EncodeError} If the value cannot be measured: e.g. a length is
    *   not a count, or a function of yours throws.
@@ -364,9 +369,9 @@ export interface Span {
  * then `["items"]`). Bit fields have the bytes of their run. Fields that
  * `pick` steps over have `value: undefined`.
  *
- * @param codec The codec of the value; it must read no fields around it.
- * @param bytes The input.
- * @param offset Where the value starts (default 0).
+ * @param codec - The codec of the value; it must read no fields around it.
+ * @param bytes - The input.
+ * @param offset - Where the value starts (default 0).
  * @returns The spans of the fields: path, start and end offsets, and value.
  * @throws {DecodeError} If decoding fails, as with `decode`.
  * @throws {RangeError} If `offset` is outside `bytes`.
@@ -408,7 +413,7 @@ function forget(): void {
 }
 
 /**
- * @param bytes Any bytes.
+ * @param bytes - Any bytes.
  * @returns The last view if it is of the same bytes, else a new one.
  */
 export function viewOf(bytes: Uint8Array): DataView {
@@ -423,7 +428,7 @@ export function viewOf(bytes: Uint8Array): DataView {
 /**
  * A read view shared by slices of the same backing buffer, until this job ends.
  *
- * @param bytes The bytes to decode (generated reads add their byte offset).
+ * @param bytes - The bytes to decode (generated reads add their byte offset).
  * @returns A view of the backing buffer, not limited to the slice.
  * @internal
  */
@@ -469,8 +474,8 @@ export class Reader {
    * A reader of the values in `bytes`, from `offset` on: `read` returns them
    * one after the other, until `done`.
    *
-   * @param bytes The input.
-   * @param offset Where the first value starts (default 0).
+   * @param bytes - The input.
+   * @param offset - Where the first value starts (default 0).
    * @throws {RangeError} If `offset` is outside `bytes`.
    */
   constructor(bytes: Uint8Array, offset = 0) {
@@ -488,7 +493,7 @@ export class Reader {
   }
 
   /**
-   * @param offset Where the next value starts.
+   * @param offset - Where the next value starts.
    * @throws {RangeError} If `offset` is outside the bytes.
    */
   set offset(offset: number) {
@@ -508,7 +513,7 @@ export class Reader {
   /**
    * Decodes the value at the offset, and moves the offset past it.
    *
-   * @param codec The codec of the value; it must read no fields around it.
+   * @param codec - The codec of the value; it must read no fields around it.
    * @returns The value.
    * @throws {DecodeError} If decoding fails; the offset then stays where it
    *   was.
@@ -541,8 +546,8 @@ export class Writer {
   }
 
   /**
-   * @param bytes The buffer to write to.
-   * @param offset Where the first byte is written (the new `base`).
+   * @param bytes - The buffer to write to.
+   * @param offset - Where the first byte is written (the new `base`).
    */
   start(bytes: Uint8Array, offset: number): void {
     if (bytes !== this.bytes) {
@@ -553,7 +558,7 @@ export class Writer {
     this.base = offset;
   }
 
-  /** @param n The number of bytes to be written at the current offset. */
+  /** @param n - The number of bytes to be written at the current offset. */
   room(n: number): void {
     if (this.offset + n <= this.bytes.length) return;
     if (!Number.isSafeInteger(this.offset + n)) {
@@ -587,10 +592,10 @@ const pool = {
   busy: false,
 
   /**
-   * @param encoder The encoder of a codec.
-   * @param w A writer whose buffers (the pool's, or grown ones) are
+   * @param encoder - The encoder of a codec.
+   * @param w - A writer whose buffers (the pool's, or grown ones) are
    *   `ArrayBuffer`s.
-   * @param value The value to encode.
+   * @param value - The value to encode.
    * @returns A view of the bytes written.
    */
   encode(encoder: Encoder, w: Writer, value: unknown): Uint8Array<ArrayBuffer> {
@@ -606,9 +611,9 @@ const pool = {
 };
 
 /**
- * @param g The generator of the function.
- * @param codec The codec of the value.
- * @param value The variable holding the value.
+ * @param g - The generator of the function.
+ * @param codec - The codec of the value.
+ * @param value - The variable holding the value.
  * @internal
  */
 export function fillIn(g: Gen, codec: AnyCodec, value: string): void {
@@ -624,9 +629,9 @@ export function fillIn(g: Gen, codec: AnyCodec, value: string): void {
  * Emits code encoding `value` (in a variable, which later fields read); when
  * sizing a value of a fixed size, only its default and its size.
  *
- * @param g The generator of the function.
- * @param codec The codec of the value.
- * @param value The variable holding the value.
+ * @param g - The generator of the function.
+ * @param codec - The codec of the value.
+ * @param value - The variable holding the value.
  * @internal
  */
 export function writeValue(g: Gen, codec: AnyCodec, value: string): void {

@@ -85,20 +85,23 @@ export const libraries = [
   "@solana/buffer-layout",
 ];
 
-const parserText = (p, key) =>
-  p
+function parserText(p, key) {
+  return p
     .uint32le(`${key}Length`)
     .string(key, { length: `${key}Length`, encoding: "utf8" });
+}
 
 /**
  * Builds schemas for the three Parser-shaped APIs.
- * @param P The library's Parser constructor.
- * @param name Scenario name.
- * @param small Use the validation array length.
+ * @param P - The library's Parser constructor.
+ * @param name - Scenario name.
+ * @param small - Use the validation array length.
  * @returns The schema.
  */
 function parserSchema(P, name, small) {
-  const point = () => new P().floatle("x").floatle("y").uint16le("id");
+  function point() {
+    return new P().floatle("x").floatle("y").uint16le("id");
+  }
   switch (name) {
     case "header": {
       return new P()
@@ -187,8 +190,8 @@ function parserSchema(P, name, small) {
 
 /**
  * Adds only bookkeeping fields required by Parser APIs.
- * @param name Scenario name.
- * @param v Canonical value.
+ * @param name - Scenario name.
+ * @param v - Canonical value.
  * @returns A native encoding input.
  */
 function parserInput(name, v) {
@@ -214,9 +217,9 @@ function parserInput(name, v) {
 
 /**
  * Composes common schemas using each library's own combinators.
- * @param api Native constructors with uniform argument order.
- * @param name Scenario name.
- * @param small Use the validation array length.
+ * @param api - Native constructors with uniform argument order.
+ * @param name - Scenario name.
+ * @param small - Use the validation array length.
  * @returns A native schema.
  */
 function composed(api, name, small) {
@@ -234,7 +237,9 @@ function composed(api, name, small) {
     f32,
     f64,
   } = api;
-  const point = () => struct({ x: f32, y: f32, id: u16 });
+  function point() {
+    return struct({ x: f32, y: f32, id: u16 });
+  }
   switch (name) {
     case "header": {
       return struct({
@@ -294,7 +299,7 @@ function composed(api, name, small) {
 
 /**
  * Returns native combinators without doing work in timed calls.
- * @param library The compositional library.
+ * @param library - The compositional library.
  * @returns Constructors for that library.
  */
 function compositionApi(library) {
@@ -359,13 +364,14 @@ function compositionApi(library) {
   };
 }
 
-const layoutPoint = () =>
-  layout_struct([layout_f32("x"), layout_f32("y"), layout_u16("id")]);
+function layoutPoint() {
+  return layout_struct([layout_f32("x"), layout_f32("y"), layout_u16("id")]);
+}
 
 /**
  * Uses buffer-layout's native fixed, external-count, union, and bit layouts.
- * @param name Scenario name.
- * @param small Use the validation array length.
+ * @param name - Scenario name.
+ * @param small - Use the validation array length.
  * @returns A layout.
  */
 function layoutSchema(name, small) {
@@ -418,9 +424,9 @@ function layoutSchema(name, small) {
 
 /**
  * Produces an adapter; missing native features are explicit skips.
- * @param library The library.
- * @param name Scenario name.
- * @param small Use the validation array length.
+ * @param library - The library.
+ * @param name - Scenario name.
+ * @param small - Use the validation array length.
  * @returns Native operations and optional untimed shape conversions, or a skip reason.
  */
 export function create(library, name, small = false) {
@@ -514,7 +520,9 @@ export function create(library, name, small = false) {
       : library === "restructure"
         ? "version"
         : "tag";
-  const nativeTag = (tag, data) => ({ [key]: tag, data });
+  function nativeTag(tag, data) {
+    return { [key]: tag, data };
+  }
   return {
     decode: (b) =>
       library === "restructure" ? codec.fromBuffer(b) : codec.decode(b),
@@ -537,8 +545,8 @@ export function create(library, name, small = false) {
 
 /**
  * Wraps typed-binary's read/write API, allocating output from its measured size.
- * @param name Scenario.
- * @param small Validation array length.
+ * @param name - Scenario.
+ * @param small - Validation array length.
  * @returns Operations.
  */
 function typedAdapter(name, small) {

@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 
 globalThis.Buffer = undefined;
 const { string, u8 } = await import("../../src/index.ts");
-const bytes = (...v) => Uint8Array.from(v);
+function bytes(...v) {
+  return Uint8Array.from(v);
+}
 for (const [encoding, wire, value] of [
   ["utf8", bytes(239, 187, 191, 65), "\uFEFFA"],
   ["utf8", bytes(195, 40), "\uFFFD("],

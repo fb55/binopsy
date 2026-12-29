@@ -41,6 +41,7 @@ describe("Examples", () => {
       custom,
       Uint8Array,
     }) as Codec<number>;
+
     expect(codec.decode(Uint8Array.of(255, 255, 255, 255, 15))).toBe(
       0xffffffff,
     );
@@ -50,6 +51,7 @@ describe("Examples", () => {
     expect(() => codec.decode(Uint8Array.of(255, 255, 255, 255, 127))).toThrow(
       /exceeds u32/u,
     );
+
     // Invalid values throw, rather than loop forever.
     for (const value of [-1, Infinity, Number.NaN, 2 ** 32, 1.5]) {
       expect((): unknown =>
@@ -103,7 +105,9 @@ describe("Examples", () => {
         JSON.parse(shown) as number[],
       ];
     });
+
     expect(outputs).toHaveLength(3);
+
     for (const [actual, shown] of outputs) expect(actual).toStrictEqual(shown);
   });
 
@@ -118,16 +122,21 @@ describe("Examples", () => {
       writeFileSync(archive, ""); // From before: left out of the archive
       node(example, "pack", archive, dir);
       const wire = readFileSync(archive);
+
       // The directory, the file and its data, and the end.
       expect(wire).toHaveLength(2560);
       expect(wire.subarray(1024, 1029).toString()).toBe("hello");
+
       const sum = wire
         .subarray(0, 512)
         .reduce((n, b, i) => n + (i >= 148 && i < 156 ? 32 : b), 0);
+
       expect(Number.parseInt(wire.subarray(148, 156).toString(), 8)).toBe(sum);
       // Two blocks of zeros end the archive.
       expect(wire.subarray(1536).every((b) => b === 0)).toBe(true);
+
       const listing = node(example, "list", archive);
+
       expect(listing).toMatch(/^file 5 .*file\.txt$/mu);
       expect(listing).not.toMatch(/archive\.tar/u);
     } finally {
@@ -148,10 +157,13 @@ describe("Examples", () => {
         writeFileSync(join(tree, "a\u001B[2Kb\nc"), "");
         node(example, "pack", archive, tree);
         const listing = node(example, "list", archive);
+
         expect(listing).toMatch(/^symlink 0 .*\/loop$/mu);
         expect(listing).toContain(String.raw`a\u001b[2Kb\u000ac`);
+
         // Not followed with a trailing slash either.
         node(example, "pack", archive, `${join(tree, "loop")}/`);
+
         expect(node(example, "list", archive)).toMatch(
           /^symlink 0 \S*\/loop\n$/u,
         );
@@ -185,6 +197,7 @@ describe("Examples", () => {
       const hard = pack({ ...entry, type: "1".charCodeAt(0), linkname: "b" });
       const pax = pack({ ...entry, type: "x".charCodeAt(0) });
       writeFileSync(archive, Buffer.concat([hard, pax, new Uint8Array(1024)]));
+
       expect(node(example, "list", archive)).toBe("1 0 a\nx 0 a\n");
     } finally {
       rmSync(dir, { recursive: true, force: true });

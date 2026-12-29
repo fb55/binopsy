@@ -20,8 +20,8 @@ type Chunks = AsyncIterator<Uint8Array> | Iterator<Uint8Array>;
  * `bytes` values view the chunks: they stay valid as long as the source does
  * not reuse them. See the README section on streams.
  *
- * @param codec The codec of the values; it must read no fields around it.
- * @param source Any iterable or async iterable of `Uint8Array`s: a Node.js
+ * @param codec - The codec of the values; it must read no fields around it.
+ * @param source - Any iterable or async iterable of `Uint8Array`s: a Node.js
  *   stream (a socket, `fs.createReadStream`), a web `ReadableStream`, or an
  *   array of chunks.
  * @returns An async iterator of the values. It throws a `DecodeError` (with
@@ -158,9 +158,9 @@ class Values<O> implements AsyncIterableIterator<O, undefined> {
   }
 
   /**
-   * @param e The thrown value; a `DecodeError` is moved to offsets in the
+   * @param e - The thrown value; a `DecodeError` is moved to offsets in the
    *   stream.
-   * @param decode Whether `e` is from decoding (else it is rethrown as it is).
+   * @param decode - Whether `e` is from decoding (else it is rethrown as it is).
    */
   private async fail(e: unknown, decode = true): Promise<never> {
     this.done = true;
@@ -233,7 +233,7 @@ class Values<O> implements AsyncIterableIterator<O, undefined> {
    * Adds a chunk: for the pending value to copy bytes of, or instead of the
    * bytes read.
    *
-   * @param chunk The chunk read from the source.
+   * @param chunk - The chunk read from the source.
    */
   private add(chunk: Uint8Array): void {
     if (this.pending) {

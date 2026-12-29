@@ -1,13 +1,15 @@
 /**
  * Defines binopsy's formats, including the unchanged bench/parse.ts record schema.
- * @param binopsy The imported library.
- * @param name Scenario name.
- * @param small Use the validation array length.
+ * @param binopsy - The imported library.
+ * @param name - Scenario name.
+ * @param small - Use the validation array length.
  * @returns The codec.
  */
 export function schema(binopsy, name, small = false) {
   const { bin, bits, array, bytes, string, match, u8, u16le, u32le } = binopsy;
-  const point = () => bin().f32le("x").f32le("y").u16le("id");
+  function point() {
+    return bin().f32le("x").f32le("y").u16le("id");
+  }
   switch (name) {
     case "header": {
       return bin()
@@ -19,10 +21,11 @@ export function schema(binopsy, name, small = false) {
     }
     case "bits": {
       // Historical builds keep their original API for interleaved A/B runs.
-      const field = (parser, key, width) =>
-        bits === undefined
+      function field(parser, key, width) {
+        return bits === undefined
           ? parser.bits(key, width)
           : parser.field(key, bits(width));
+      }
       let parser = bin();
       for (const [key, width] of [
         ["version", 3],

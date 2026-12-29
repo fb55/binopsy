@@ -38,6 +38,7 @@ describe("Output and Input", () => {
       .field("magic", literal(u32le, 0x46))
       .field("born", FmDate)
       .field("club", Ref);
+
     expectTypeOf<Output<typeof Player>>().toEqualTypeOf<{
       version: number;
       x08: null;
@@ -54,25 +55,32 @@ describe("Output and Input", () => {
       .u32le("id")
       .merge(full ? bin().u32le("serverId") : bin())
       .u8("tail");
+
     expectTypeOf<Output<typeof Person>>().toEqualTypeOf<
       | { id: number; serverId: number; tail: number }
       | { id: number; tail: number }
     >();
+
     const Either = (full ? bin().u8("a") : bin().u8("b")).field("c", u8);
+
     expectTypeOf<Output<typeof Either>>().toEqualTypeOf<
       { a: number; c: number } | { b: number; c: number }
     >();
+
     const Versioned = bin()
       .u8("version")
       .field(
         "ext",
         when((o) => o.version >= 2, bin().u8("x")),
       );
+
     expectTypeOf<Output<typeof Versioned>>().toEqualTypeOf<{
       version: number;
       ext: { x: number } | null;
     }>();
+
     const Flagged = bin().u8("hasExt").field("ext", when("hasExt", u8));
+
     expectTypeOf<Output<typeof Flagged>>().toEqualTypeOf<{
       hasExt: number;
       ext: number | null;
@@ -86,9 +94,11 @@ describe("Output and Input", () => {
         .field("born", map(Ref, { decode: (r) => r.row })),
       u32le,
     );
+
     expectTypeOf<Output<typeof People>>().toEqualTypeOf<
       { id: number; born: number }[]
     >();
+
     // @ts-expect-error `born` has no encoder.
     People.encode([{ id: 1, born: 1 }]);
     const DecodeOnly = literal(map(u8, { decode: (n) => n }), 1);
@@ -107,12 +117,14 @@ describe("Output and Input", () => {
       decode: (b) => (b.length > 0 ? { value: b[0], bytesRead: 1 } : undefined),
       encode: (n: number) => Uint8Array.of(n),
     });
+
     expectTypeOf<Output<typeof Byte>>().toEqualTypeOf<number>();
     expectTypeOf<Input<typeof Byte>>().toEqualTypeOf<number>();
   });
 
   it("of refinements are narrowed by a type guard", () => {
     const Status = refine(u8, (n): n is 1 | 2 => n === 1 || n === 2);
+
     expectTypeOf<Output<typeof Status>>().toEqualTypeOf<1 | 2>();
     expectTypeOf<Input<typeof Status>>().toEqualTypeOf<1 | 2>();
   });
@@ -143,6 +155,7 @@ describe("Output and Input", () => {
         u8,
       ),
     );
+
     expectTypeOf<Context<typeof Tree>>().toEqualTypeOf<unknown>();
     expectTypeOf<Input<typeof Tree>>().toEqualTypeOf<TreeInput>();
   });
@@ -151,9 +164,12 @@ describe("Output and Input", () => {
 describe("Bit codecs", () => {
   it("infer number inputs and outputs and retain width constraints", () => {
     const field = bits(53);
+
     expectTypeOf<Output<typeof field>>().toEqualTypeOf<number>();
     expectTypeOf<Input<typeof field>>().toEqualTypeOf<number>();
+
     const record = bin().field("a", bits(1)).field("b", field);
+
     expectTypeOf<Output<typeof record>>().toEqualTypeOf<{
       a: number;
       b: number;
@@ -162,6 +178,7 @@ describe("Bit codecs", () => {
       a: number;
       b: number;
     }>();
+
     // @ts-expect-error Zero bits is not a field.
     bits(0);
     // @ts-expect-error Numbers have at most 53 bits.

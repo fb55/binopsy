@@ -67,7 +67,7 @@ export class Primitive<
   }
 
   /**
-   * @param at An expression of the offset of a 24-bit integer.
+   * @param at - An expression of the offset of a 24-bit integer.
    * @returns Its bytes in `buf`, most significant first.
    */
   private bytes(at: string): string[] {
@@ -77,8 +77,8 @@ export class Primitive<
   }
 
   /**
-   * @param at An expression of the offset.
-   * @param viewAt The corresponding position in the DataView.
+   * @param at - An expression of the offset.
+   * @param viewAt - The corresponding position in the DataView.
    * @returns An index into `buf` (for bytes), its bytes combined (for 24
    *   bits), or a call of a `DataView` method.
    */
@@ -108,9 +108,9 @@ export class Primitive<
   }
 
   /**
-   * @param g The generator of the function.
-   * @param value The variable of the value, which is checked.
-   * @param at An expression of the offset, where there is room.
+   * @param g - The generator of the function.
+   * @param value - The variable of the value, which is checked.
+   * @param at - An expression of the offset, where there is room.
    */
   store(g: Gen, value: string, at: string): void {
     // `typeof` first: bitwise operators call `valueOf` of objects, and throw

@@ -96,9 +96,9 @@ function checkCount(g: Gen, v: string): void {
 }
 
 /**
- * @param g The generator of the function.
- * @param length The length of the value.
- * @param unit The size of a unit in bytes (lengths of 2-byte units are even).
+ * @param g - The generator of the function.
+ * @param length - The length of the value.
+ * @param unit - The size of a unit in bytes (lengths of 2-byte units are even).
  * @returns The length if it is a number, else an expression of it.
  */
 function readLength(g: Gen, length: AnyLength, unit = 1): number | string {
@@ -127,10 +127,10 @@ function given(g: Gen, length: Exclude<AnyLength, number>): string {
  * Writes the count `length` is read from, or checks that the value has the
  * length.
  *
- * @param g The generator of the function.
- * @param length The length of the value.
- * @param count An expression of the number of units in the value.
- * @param unit The name of the units, for errors (e.g. "bytes").
+ * @param g - The generator of the function.
+ * @param length - The length of the value.
+ * @param count - An expression of the number of units in the value.
+ * @param unit - The name of the units, for errors (e.g. "bytes").
  */
 function writeLength(
   g: Gen,
@@ -190,7 +190,7 @@ class Bytes extends Codec<Uint8Array> {
  * (`slice()` does not, for `Buffer`s). Encoding checks their length, or
  * writes the count read before them.
  *
- * @param length The number of bytes (`Infinity`: the rest of the input), an
+ * @param length - The number of bytes (`Infinity`: the rest of the input), an
  *   earlier field, a function, or a codec of a count before them.
  * @returns A codec of `Uint8Array`s.
  * @throws {TypeError} If `length` is invalid (when defined).
@@ -236,8 +236,8 @@ const NodeBuffer = (globalThis as { Buffer?: NodeBuffer }).Buffer;
 /**
  * Methods of Node.js buffers are faster than the fallbacks.
  *
- * @param method A method of `Buffer`s.
- * @param fallback The decoder where there are no `Buffer`s.
+ * @param method - A method of `Buffer`s.
+ * @param fallback - The decoder where there are no `Buffer`s.
  * @returns The decoder.
  */
 /* @__NO_SIDE_EFFECTS__ */
@@ -324,7 +324,7 @@ const texts: Record<Encoding, Text> = {
 /**
  * Where there are no Node.js buffers.
  *
- * @param text Any string.
+ * @param text - Any string.
  * @returns Its size in UTF-8, where unpaired surrogates become U+FFFD.
  */
 function utf8Size(text: string): number {
@@ -477,10 +477,10 @@ function options(
  * the terminator, or `max` bytes. Lengths are in bytes, also in UTF-16. See
  * the README section on strings.
  *
- * @param length The number of bytes (`Infinity`: the rest of the input), an
+ * @param length - The number of bytes (`Infinity`: the rest of the input), an
  *   earlier field, a function, or a codec of a count before the text; or the
  *   options of text ending with a terminator.
- * @param options The encoding (default `"utf8"`), terminator and padding.
+ * @param options - The encoding (default `"utf8"`), terminator and padding.
  * @returns A codec of strings.
  * @throws {TypeError} If the length or an option is invalid (when defined).
  * @example
@@ -671,10 +671,10 @@ class Str extends Codec<string> {
   /**
    * Writes the text, then its terminator and padding up to `n` bytes.
    *
-   * @param g The generator of the function.
-   * @param value The variable of the text.
-   * @param size The variable of the size of the text in bytes.
-   * @param n The number of bytes the string takes, or an expression of it.
+   * @param g - The generator of the function.
+   * @param value - The variable of the text.
+   * @param size - The variable of the size of the text in bytes.
+   * @param n - The number of bytes the string takes, or an expression of it.
    */
   private store(g: Gen, value: string, size: string, n: number | string): void {
     const { unit, terminator, pad, encoding } = this;
@@ -728,9 +728,9 @@ class Str extends Codec<string> {
  * Writes UTF-8 text, then the count before it: room for 3 bytes per UTF-16
  * unit, if there is, saves measuring the text.
  *
- * @param g The generator of the function.
- * @param value The variable of the text.
- * @param count The codec of the count (of a fixed size), or `Infinity`.
+ * @param g - The generator of the function.
+ * @param value - The variable of the text.
+ * @param count - The codec of the count (of a fixed size), or `Infinity`.
  */
 function writeFirst(g: Gen, value: string, count: Primitive | number): void {
   g.check(
@@ -739,7 +739,9 @@ function writeFirst(g: Gen, value: string, count: Primitive | number): void {
     `"expected a string, got " + String(${value})`,
   );
   const before = count instanceof Primitive ? count.size : 0;
-  const plus = (n: string): string => (before ? `${before} + ${n}` : n);
+  function plus(n: string): string {
+    return before ? `${before} + ${n}` : n;
+  }
   if (g.mode === "size") {
     g.skip(plus(g.let(`${g.k(texts.utf8.size)}(${value})`)));
     return;
@@ -757,9 +759,9 @@ function writeFirst(g: Gen, value: string, count: Primitive | number): void {
 }
 
 /**
- * @param g The generator of the function.
- * @param n The count of items, or an expression of it.
- * @param each The size of each item, or 0 if it varies (or is 0).
+ * @param g - The generator of the function.
+ * @param n - The count of items, or an expression of it.
+ * @param each - The size of each item, or 0 if it varies (or is 0).
  * @returns The places to reserve for the items: `n`, capped at the bytes left
  *   in the input if `n` is read from it and the items vary in size or take
  *   no bytes (so the input was not checked to hold them all).
@@ -918,9 +920,9 @@ class List extends Codec<unknown[]> {
  * encoded, an array with `until` needs exactly its last item to pass.
  * Without a count, an item that takes no bytes fails.
  *
- * @param item The codec of the items (not a bit field: use a parser of bit
+ * @param item - The codec of the items (not a bit field: use a parser of bit
  *   fields).
- * @param length The number of items (`Infinity`: up to the end of the
+ * @param length - The number of items (`Infinity`: up to the end of the
  *   input), an earlier field, a function, or a codec of a count before them;
  *   or `{ until }`.
  * @returns A codec of arrays.
@@ -971,7 +973,7 @@ export function array(
  * The region holds all its bytes, so a value reaching past its end is
  * wrong, not cut short: what more input cannot fix is `"invalid"`.
  *
- * @param e What decoding the value threw.
+ * @param e - What decoding the value threw.
  * @returns `e`, with the end of the region as the cause.
  */
 function overran(e: unknown): unknown {
@@ -1101,9 +1103,9 @@ class Sized extends Codec {
  * the value is, so its codec must have a fixed size. In the region,
  * `Infinity` lengths (e.g. `bytes(Infinity)`) end at its end.
  *
- * @param length The number of bytes, an earlier field, a function, or a
+ * @param length - The number of bytes, an earlier field, a function, or a
  *   codec of a size before the region.
- * @param codec The codec of the value.
+ * @param codec - The codec of the value.
  * @returns A codec of the same values.
  * @throws {TypeError} If `length` is invalid, or a codec without a fixed
  *   size (when defined).
@@ -1149,8 +1151,8 @@ class Literal extends Wrapper {
   /**
    * NaN and zeros are compared as by `Object.is`.
    *
-   * @param g The generator of the function.
-   * @param v An expression of a value.
+   * @param g - The generator of the function.
+   * @param v - An expression of a value.
    * @returns An expression that is true if it is not the literal.
    */
   private differs(g: Gen, v: string): string {
@@ -1182,8 +1184,8 @@ class Literal extends Wrapper {
  * Values are compared as by `Object.is`, and must be ones `codec` stores
  * exactly (not `0.1` in an `f32le`).
  *
- * @param codec The codec of the value.
- * @param value The value: a string, number, bigint or boolean.
+ * @param codec - The codec of the value.
+ * @param value - The value: a string, number, bigint or boolean.
  * @returns A codec of `value`.
  * @throws {TypeError} If `value` is not a string, number, bigint or boolean
  *   (when defined).
@@ -1259,9 +1261,9 @@ type SameDomain<I, O> = [I] extends [O]
  * encoding: others fail with `message` (a `DecodeError` of code
  * `"invalid"`, or an `EncodeError`). A type guard as `test` narrows the type.
  *
- * @param codec The codec of the values; it must encode what it decodes.
- * @param test Whether a value is valid. It must have no side effects.
- * @param message The detail of the errors (default `"invalid value"`).
+ * @param codec - The codec of the values; it must encode what it decodes.
+ * @param test - Whether a value is valid. It must have no side effects.
+ * @param message - The detail of the errors (default `"invalid value"`).
  * @returns A codec of the values that pass.
  * @example
  * const Width = refine(u32be, (width) => width > 0, "width must be positive");
@@ -1340,8 +1342,8 @@ class Mapped extends Wrapper {
  *
  * The input type is the decoded type, unless `encode` takes another.
  *
- * @param codec The codec of the raw values.
- * @param convert `decode` from a raw value, and optionally `encode` back.
+ * @param codec - The codec of the raw values.
+ * @param convert - `decode` from a raw value, and optionally `encode` back.
  * @returns A codec of the converted values.
  * @example
  * // An IPv4 address, as "192.168.0.1"
@@ -1432,8 +1434,8 @@ class Presence extends Codec {
  * A value after a flag, or `null`: decoding reads the flag, then the value
  * if the flag is not 0. Encoding writes 1 and the value, or 0 for `null`.
  *
- * @param flag The codec of the flag, e.g. `u8`.
- * @param codec The codec of the value.
+ * @param flag - The codec of the flag, e.g. `u8`.
+ * @param codec - The codec of the value.
  * @returns A codec of the value or `null` (encoding takes `null`, not
  *   `undefined`).
  * @example
@@ -1456,10 +1458,10 @@ type Condition<Ctx> =
  * `null`, and checks that the value is `null` exactly when the condition
  * does not hold.
  *
- * @param condition The name of an earlier field (it holds if the field is
+ * @param condition - The name of an earlier field (it holds if the field is
  *   truthy), or a function of the earlier fields returning a boolean (other
  *   results fail).
- * @param codec The codec of the value.
+ * @param codec - The codec of the value.
  * @returns A codec of the value or `null`.
  * @throws {TypeError} If `condition` is not a string or a function (when
  *   defined).
@@ -1519,7 +1521,7 @@ class Lazy extends Codec {
   /**
    * The codec may contain itself.
    *
-   * @param f A function.
+   * @param f - A function.
    * @returns What `f` returns, or `undefined` if `f` is already running.
    */
   private visit<T>(f: () => T): T | undefined {
@@ -1553,7 +1555,7 @@ class Lazy extends Codec {
  * The codec sees no fields around it: functions in it get only the fields
  * of its own parsers.
  *
- * @param factory Returns the codec. It is called once, when a codec using
+ * @param factory - Returns the codec. It is called once, when a codec using
  *   it is first compiled (on its first `decode`, `encode`, …).
  * @returns A codec that decodes and encodes as the codec `factory` returns.
  * @example
@@ -1603,7 +1605,7 @@ class Fail extends Codec<never> {
  * A codec that fails decoding and encoding, e.g. for parts of a format that
  * are not supported.
  *
- * @param reason The detail of the errors (a `DecodeError` of code
+ * @param reason - The detail of the errors (a `DecodeError` of code
  *   `"invalid"`, or an `EncodeError`), or an error of your own, thrown as
  *   errors that functions throw are: it is the `cause` of a `DecodeError` of
  *   code `"error"` or of an `EncodeError`, at the field (a `DecodeError`

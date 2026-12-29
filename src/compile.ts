@@ -47,6 +47,8 @@ export function scoped(codec: AnyCodec): boolean {
 /**
  * Compiled on first use. The function of an `inner` codec (called by a
  * parser's) gets the fields it reads around it; others may read none.
+ *
+ * @returns The compiled function.
  */
 export function compile(
   codec: AnyCodec,
@@ -200,7 +202,7 @@ export class Gen {
   }
 
   /**
-   * @param value Any value.
+   * @param value - Any value.
    * @returns The name of a constant holding it, the same for equal values
    *   (as by `Object.is`).
    */
@@ -233,7 +235,7 @@ export class Gen {
   }
 
   /**
-   * @param k A number of bytes, or an expression of it.
+   * @param k - A number of bytes, or an expression of it.
    * @returns An expression of the offset `k` bytes after the position.
    */
   at(k: number | string = 0): string {
@@ -256,8 +258,8 @@ export class Gen {
    * Emits a bounds check of `n` more bytes, unless an earlier one covers
    * them: encoders grow the writer, and resumable decoders wait for input.
    *
-   * @param n A number of bytes, or an expression of it.
-   * @param run The fields of the bytes.
+   * @param n - A number of bytes, or an expression of it.
+   * @param run - The fields of the bytes.
    */
   need(n: number | string, run?: Run): void {
     if (this.mode === "size") return;
@@ -314,9 +316,9 @@ export class Gen {
   /**
    * Positions inside and after the block are only known at run time.
    *
-   * @param head The code before the brace, e.g. `if (…)`.
-   * @param body Emits the code inside the block.
-   * @param tail The code ending the block, e.g. `break; }`.
+   * @param head - The code before the brace, e.g. `if (…)`.
+   * @param body - Emits the code inside the block.
+   * @param tail - The code ending the block, e.g. `break; }`.
    */
   block(head: string, body: () => void, tail = "}"): void {
     this.flush();
@@ -329,10 +331,10 @@ export class Gen {
   }
 
   /**
-   * @param count An expression of the number of iterations, or `undefined`
+   * @param count - An expression of the number of iterations, or `undefined`
    *   to loop until the body breaks.
-   * @param body Emits the code of an iteration, given the index's variable.
-   * @param each The number of bytes known to be available in an iteration.
+   * @param body - Emits the code of an iteration, given the index's variable.
+   * @param each - The number of bytes known to be available in an iteration.
    */
   loop(count: string | undefined, body: (i: string) => void, each = 0): void {
     const i = `i${this.vars++}`;
@@ -349,7 +351,7 @@ export class Gen {
    * For a parser inlined at the position: its fields are its own, and it
    * sees those around it.
    *
-   * @param emit Emits the parser's code.
+   * @param emit - Emits the parser's code.
    * @returns What `emit` returns.
    */
   inline<T>(emit: () => T): T {
@@ -366,8 +368,8 @@ export class Gen {
   }
 
   /**
-   * @param codec The codec whose function is called.
-   * @param arg Whether the value is wanted, or (encoding) an expression of it.
+   * @param codec - The codec whose function is called.
+   * @param arg - Whether the value is wanted, or (encoding) an expression of it.
    * @returns The variable holding the decoded value, or "" if there is none.
    */
   call(codec: AnyCodec, arg: boolean | string): string {
@@ -416,8 +418,8 @@ export class Gen {
    * Calls a function that may throw (e.g. the user's): its errors are
    * located at the current field.
    *
-   * @param fn The function to call.
-   * @param args Expressions of its arguments.
+   * @param fn - The function to call.
+   * @param args - Expressions of its arguments.
    * @returns The variable holding its result.
    */
   callback(fn: (...args: never[]) => unknown, ...args: string[]): string {
@@ -428,9 +430,9 @@ export class Gen {
    * For conversions: a failure is located at the start of the value, read
    * before.
    *
-   * @param at An expression of the offset of the value.
-   * @param fn The function to call.
-   * @param args Expressions of its arguments.
+   * @param at - An expression of the offset of the value.
+   * @param fn - The function to call.
+   * @param args - Expressions of its arguments.
    * @returns The variable holding its result.
    */
   callbackAt(
@@ -444,11 +446,11 @@ export class Gen {
   }
 
   /**
-   * @param failed An expression that is true if the value is wrong.
-   * @param code The code of the `DecodeError` (when decoding).
-   * @param detail An expression of the error's detail.
-   * @param at An expression of the offset of the error.
-   * @param sizes Whether it also guards sizes (sizing skips other checks).
+   * @param failed - An expression that is true if the value is wrong.
+   * @param code - The code of the `DecodeError` (when decoding).
+   * @param detail - An expression of the error's detail.
+   * @param at - An expression of the offset of the error.
+   * @param sizes - Whether it also guards sizes (sizing skips other checks).
    */
   check(
     failed: string,
@@ -483,7 +485,7 @@ export class Gen {
   }
 
   /**
-   * @param reads The fields to hold (by default, all of them).
+   * @param reads - The fields to hold (by default, all of them).
    * @returns The variable of an object of the fields before the current one
    *   (and around the parser), for functions of them.
    */
@@ -510,7 +512,7 @@ export class Gen {
   }
 
   /**
-   * @param name The name of the field.
+   * @param name - The name of the field.
    * @returns Its variable, or a property of the object of outer fields.
    */
   ref(name: string): string {
@@ -577,10 +579,10 @@ export class Gen {
   }
 
   /**
-   * @param statement A statement whose errors are located at the current
+   * @param statement - A statement whose errors are located at the current
    *   field.
-   * @param always Code run after the statement, even if it throws.
-   * @param at An expression of the offset where decoding errors are located.
+   * @param always - Code run after the statement, even if it throws.
+   * @param at - An expression of the offset where decoding errors are located.
    */
   guard(statement: string, always?: string, at = this.at()): void {
     const located = this.encoding

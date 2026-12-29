@@ -46,7 +46,7 @@ export interface CustomOptions<O, I = O> {
  * from the bytes `decode` got to the input's. See the README section on
  * custom encodings.
  *
- * @param options `decode`, and optionally `encode` and `size`.
+ * @param options - `decode`, and optionally `encode` and `size`.
  * @returns A codec of the values `decode` returns.
  * @throws {TypeError} If an option is unknown or invalid (when defined).
  * @example
@@ -96,12 +96,12 @@ export function custom(
 type Decode = CustomOptions<unknown>["decode"];
 
 /**
- * @param decode The decode function of the codec.
- * @param bytes The input.
- * @param start The offset of the value.
- * @param end The offset where the input (or region) ends.
- * @param final Whether no more input will follow.
- * @param size The size of every value, or `NaN` if it varies.
+ * @param decode - The decode function of the codec.
+ * @param bytes - The input.
+ * @param start - The offset of the value.
+ * @param end - The offset where the input (or region) ends.
+ * @param final - Whether no more input will follow.
+ * @param size - The size of every value, or `NaN` if it varies.
  * @returns The result of `decode` for `bytes[start..end]`, checked.
  */
 function decodeWith(
@@ -145,9 +145,9 @@ function decodeWith(
 }
 
 /**
- * @param encode The encode function of the codec.
- * @param value The value to encode.
- * @param size The size of every value, or `NaN` if it varies.
+ * @param encode - The encode function of the codec.
+ * @param value - The value to encode.
+ * @param size - The size of every value, or `NaN` if it varies.
  * @returns The bytes, checked to be a `Uint8Array` of the size.
  */
 function encodeWith(
@@ -168,8 +168,8 @@ function encodeWith(
 }
 
 /**
- * @param measure The size function of the codec.
- * @param value The value to measure.
+ * @param measure - The size function of the codec.
+ * @param value - The value to measure.
  * @returns Its size, checked.
  */
 function measureWith(

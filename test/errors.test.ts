@@ -50,9 +50,9 @@ const Tree: Codec<Tree> = bin()
     ),
   );
 const cause = new Error("bad");
-const fails = () => {
+function fails(): never {
   throw cause;
-};
+}
 
 describe("Decoding errors", () => {
   it.each<
@@ -212,6 +212,7 @@ describe("Decoding errors", () => {
     const first = new DecodeError("invalid", "bad", 0, path);
     path[0] = "second";
     const second = new DecodeError("invalid", "bad", 0, path);
+
     expect(first.message).toBe("bad in `first` at offset 0");
     expect(second.message).toBe("bad in `second` at offset 0");
   });
@@ -235,6 +236,7 @@ describe("Errors of fail", () => {
   it("have errors of your own as their cause", () => {
     const reason = new RangeError("unsupported part");
     const parser = bin().u8("kind").field("part", fail(reason));
+
     expect(() => parser.decode(hex("01 02"))).toThrow(
       expect.objectContaining({
         name: "DecodeError",
@@ -285,6 +287,7 @@ describe("Encoding errors", () => {
       ...leaf,
       kids: [{ ...leaf, kids: [leaf, { ...leaf, kids: 7 }] }],
     };
+
     expect(() => Tree.encode(value as never)).toThrow(
       expect.objectContaining({
         path: ["kids", 0, "kids", 1, "kids"],

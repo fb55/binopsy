@@ -216,6 +216,7 @@ describe("Strings", () => {
 
   it("are written before their count, also when longer than the room left", () => {
     const long = "é".repeat(5000);
+
     expect(string(u16le).decode(string(u16le).encode(long))).toBe(long);
   });
 
@@ -225,6 +226,7 @@ describe("Strings", () => {
 
   it("are written into a given buffer, if they fit", () => {
     const bytes = new Uint8Array(4);
+
     expect(string(u8).encodeInto("abc", bytes)).toBe(4);
     expect(bytes).toStrictEqual(hex("03 616263"));
     expect(() => string(u8).encodeInto("abcd", bytes)).toThrow(/does not fit/u);
@@ -318,11 +320,14 @@ describe("Strings", () => {
       [Uint8Array.of(2, 65, 0, 9), { n: 2, text: "A", tail: 9 }],
     ] as const) {
       expect(parser.encode(value)).toStrictEqual(wire);
+
       for (let i = 0; i <= wire.length; i++) {
         const chunks = [wire.subarray(0, i), wire.subarray(i)];
+
         await expect(collect(parser, chunks)).resolves.toStrictEqual([value]);
       }
     }
+
     expect(() => parser.decode(Uint8Array.of(3, 0, 0, 0))).toThrow(
       /odd length/u,
     );
@@ -330,6 +335,7 @@ describe("Strings", () => {
 
   it("decode and encode the same without Buffer", () => {
     const fixture = new URL("fixtures/text-fallback.mjs", import.meta.url);
+
     expect(node(fileURLToPath(fixture))).toMatch(/passed/u);
   });
 });

@@ -25,9 +25,12 @@
     "type": "git",
     "url": "git+https://github.com/fb55/binopsy.git"
   },
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/fb55/binopsy?sponsor=1"
+  },
   "files": [
     "lib",
-    "src",
     "CHANGELOG.md"
   ],
   "type": "module",
@@ -42,8 +45,8 @@
   },
   "scripts": {
     "prebuild": "node -e \"require('node:fs').rmSync('lib', { recursive: true, force: true })\"",
-    "build": "tsc -p tsconfig.build.json --emitDeclarationOnly && rolldown src/index.ts --file lib/index.js --format esm --platform neutral --no-treeshake --comments.annotation --no-comments.jsdoc --no-comments.legal --sourcemap",
-    "prepack": "npm run build",
+    "build": "tsc -p tsconfig.build.json --emitDeclarationOnly && rolldown src/index.ts --file lib/index.js --format esm --platform neutral --no-treeshake --comments.annotation --no-comments.jsdoc --no-comments.legal",
+    "prepare": "npm run build",
     "test": "vitest run",
     "coverage": "vitest run --coverage",
     "lint": "npm run build && oxlint && oxfmt --check && tsc && tsc -p test/package && npm run lint:generated",
@@ -53,12 +56,12 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
-    "oxfmt": "^0.79.0",
-    "oxlint": "^1.94.0",
-    "oxlint-tsgolint": "^7.0.2008",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "oxlint-tsgolint": "^7.1.2000",
     "rolldown": "1.6.0",
     "typescript": "~7.1.2",
-    "vitest": "^5.0.5"
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=22.18"

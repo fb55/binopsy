@@ -13,29 +13,41 @@ import {
 } from "../../src/index.ts";
 
 // Generic functions can pass lengths on.
-export const genericLength = <T>(n: Length<T>) => sized(n, array(bytes(n), n));
-export const genericString = <T>(n: Length<T>) => string(n);
+export function genericLength<T>(n: Length<T>) {
+  return sized(n, array(bytes(n), n));
+}
+export function genericString<T>(n: Length<T>) {
+  return string(n);
+}
 
 describe("Lengths", () => {
   it("that may be one of several need everything any of them reads", () => {
     const Names = bytes(Math.random() ? "a" : "b");
+
     expectTypeOf<Context<typeof Names>>().toEqualTypeOf<{
       a: number;
       b: number;
     }>();
+
     const Forms = bytes(Math.random() ? 1 : "a");
+
     expectTypeOf<Context<typeof Forms>>().toEqualTypeOf<{ a: number }>();
+
     const Callbacks = bytes(
       Math.random() ? (o: { a: number }) => o.a : (o: { b: number }) => o.b,
     );
+
     expectTypeOf<Context<typeof Callbacks>>().toEqualTypeOf<
       { a: number } & { b: number }
     >();
+
     const maybeOptions = Math.random()
       ? 4
       : { terminator: 0, max: "limit" as const };
     const Options = string(maybeOptions);
+
     expectTypeOf<Context<typeof Options>>().toEqualTypeOf<{ limit: number }>();
+
     array(u8, Math.random() ? 4 : { until: (n: number) => n === 0 });
   });
 

@@ -139,6 +139,7 @@ describe("Matches", () => {
     const value = { tag, ...(present && { [`v${tag}`]: 7 }), tail: 9 };
     const bytes = `${tag.toString(16).padStart(2, "0")} ${present ? "07" : ""} 09`;
     await roundtrip(Wide, bytes, value);
+
     expect(Object.keys(Wide.decode(hex(bytes)))).toStrictEqual(
       Object.keys(value),
     );
@@ -168,6 +169,7 @@ describe("Matches", () => {
       )
       .u8("tail");
     await roundtrip(parser, bytes, value);
+
     expect(Object.keys(parser.decode(hex(bytes)))).toStrictEqual(
       Object.keys(value),
     );
@@ -227,6 +229,7 @@ describe("Matches", () => {
     ["a bigint", 4n],
   ])("fall back for computed tags of %s", (_, tag) => {
     const parser = match(() => tag as number).otherwise(u8);
+
     expect(parser.decode(Uint8Array.of(7))).toBe(7);
     expect(parser.encode(7)).toStrictEqual(Uint8Array.of(7));
   });
@@ -262,6 +265,7 @@ describe("Matches", () => {
           cause,
         });
         const value = { head: 0, value: 7 };
+
         expect(() =>
           (codec as Codec<unknown, unknown>).encode(
             nested ? { rows: [value] } : value,
@@ -277,10 +281,13 @@ describe("Matches", () => {
     const one = bin()
       .u8("tag")
       .merge(match("tag").case(1, bin().u8("x")).case(2, bin().u16le("x")));
+
     expect(one.decode(Uint8Array.of(2, 7, 0))).toStrictEqual({ tag: 2, x: 7 });
+
     const first = bin()
       .u8("tag")
       .merge(match("tag").case(1, bin().u8("x")).case(2, bin().u8("y")));
+
     expect(() =>
       first.merge(match("tag").case(1, bin().u8("z")).case(2, bin().u8("x"))),
     ).toThrow(/duplicate field `x`/u);

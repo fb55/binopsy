@@ -39,18 +39,25 @@ describe("Custom codecs", () => {
     const parser = bin().field("n", varint).field("data", bytes("n")).u8("end");
     const value = { n: 300, data: new Uint8Array(300).fill(1), end: 9 };
     const encoded = parser.encode(value);
+
     expect(encoded.subarray(0, 2)).toStrictEqual(hex("ac02"));
     expect(encoded).toHaveLength(303);
+
     const decoded = parser.decode(encoded);
+
     expect([decoded.n, decoded.end]).toStrictEqual([300, 9]);
+
     const streamed = await collect(parser, bytewise(encoded));
+
     expect(streamed.map((v) => [v.n, v.end])).toStrictEqual([[300, 9]]);
   });
 
   it("are sized with their size function, or else by encoding", () => {
     const parser = bin().field("n", varint).field("data", bytes("n"));
     const value = { n: 300, data: new Uint8Array(300) };
+
     expect(parser.sizeOf(value)).toBe(302);
+
     const sized = custom({
       decode: () => undefined,
       encode: () => {
@@ -58,21 +65,26 @@ describe("Custom codecs", () => {
       },
       size: (n: number) => (n < 128 ? 1 : 2),
     });
+
     expect(bin().field("n", sized).sizeOf({ n: 300 })).toBe(2);
+
     const wrong = custom({
       decode: () => undefined,
       encode: (n: number) => Uint8Array.of(n),
       size: () => -1,
     });
+
     expect(() => bin().field("n", wrong).sizeOf({ n: 1 })).toThrow(
       /size returned -1, not a size in `n`/u,
     );
+
     // Sizes adding up past safe integers, as encoding would.
     const counted = custom({
       decode: () => undefined,
       encode: (n: number) => new Uint8Array(n),
       size: (n: number) => n,
     });
+
     expect(() =>
       bin()
         .field("n", counted)
@@ -85,6 +97,7 @@ describe("Custom codecs", () => {
     const codec = custom<unknown>({
       decode: () => ({ value: undefined, bytesRead: 1 }),
     });
+
     expect(codec.decode(Uint8Array.of(1))).toBeUndefined();
   });
 
@@ -117,7 +130,9 @@ describe("Custom codecs", () => {
       decode: (b) => ({ value: b[0] + b[1], bytesRead: 2 }),
       encode: (v: number) => Uint8Array.of(v, 0, 0),
     });
+
     expect(fixed.decode(hex("0102"))).toBe(3);
+
     encodeFails(fixed, 1, /returned 3 bytes, but the size is 2/u);
   });
 
@@ -141,6 +156,7 @@ describe("Custom codecs", () => {
         decodeError({ offset: 2, path: ["v", "x"], cause: error.cause }),
       );
     }
+
     expect([error.offset, error.path]).toStrictEqual([1, ["x"]]);
   });
 
@@ -160,6 +176,7 @@ describe("Custom codecs", () => {
         expect.objectContaining({ name: "EncodeError", path: ["v"] }),
       );
     }
+
     expect(error.path).toStrictEqual([]);
   });
 
@@ -170,6 +187,7 @@ describe("Custom codecs", () => {
       encode: (v: number) => new Uint8Array(new SharedArrayBuffer(1)).fill(v),
     });
     const encoded = shared.encode(7);
+
     expect(encoded.buffer).toBeInstanceOf(ArrayBuffer);
     expect(encoded).toStrictEqual(hex("07"));
   });

@@ -28,6 +28,7 @@ describe("Traces", () => {
       .field("at", bin().u8("x"))
       .field("items", array(Item, u8));
     const spans = trace(Packet, hex("ff 13 05 01 01 01 61"), 1);
+
     expect(
       spans.map(({ path, start, end }) => [path, start, end]),
     ).toStrictEqual([
@@ -61,6 +62,7 @@ describe("Traces", () => {
       .field("items", array(sized(1, bin().u8("x")), 2))
       .u8("tail");
     const spans = trace(parser, hex("01 01 02 00 03 04 05"));
+
     expect(
       spans.map(({ path, start, end }) => [path, start, end]),
     ).toStrictEqual([
@@ -82,6 +84,7 @@ describe("Traces", () => {
       .field("r", sized(1, bin().u8("b")))
       .u8("c");
     const spans = trace(parser.pick("r"), hex("01 02 03"));
+
     expect(spans.map(({ path, value }) => [path, value])).toStrictEqual([
       [["a"], undefined],
       [["r", "b"], 2],
@@ -104,6 +107,7 @@ describe("Readers", () => {
       } catch (e) {
         failure = e;
       }
+
       expect(() => skipped.decode(input)).toThrow(failure);
     }
   });
@@ -119,6 +123,7 @@ describe("Readers", () => {
     const second = storage.subarray(23, 33);
     codec.encodeInto(values[0], first);
     codec.encodeInto(values[1], second);
+
     expect(codec.decode(first)).toStrictEqual(values[0]);
     expect(codec.decode(second)).toStrictEqual(values[1]);
     expect(sized(10, codec).decode(second)).toStrictEqual(values[1]);
@@ -151,11 +156,13 @@ describe("Readers", () => {
     const Str = bin().u8("len").field("text", string("len"));
     const texts: string[] = [];
     while (!reader.done) texts.push(reader.read(Str).text);
+
     expect(texts).toStrictEqual(["abc", "de", ""]);
   });
 
   it("start at an offset inside the input", () => {
     expect(new Reader(hex("00 01 02"), 2).read(u8)).toBe(2);
+
     for (const offset of [-1, 1.5, 4]) {
       expect(() => new Reader(hex("000102"), offset)).toThrow(RangeError);
     }
@@ -169,6 +176,7 @@ describe("Readers", () => {
     ],
   ])("stay where they were when %s fails", (_, codec) => {
     const reader = new Reader(hex("01 0203 05"));
+
     expect(reader.read(u8)).toBe(1);
     expect(() => reader.read(codec)).toThrow(DecodeError);
     expect(reader.offset).toBe(1);
@@ -180,18 +188,24 @@ describe("Readers", () => {
   it("move to an offset that is set", () => {
     const reader = new Reader(hex("01 02 03"));
     reader.offset = 2;
+
     expect(reader.read(u8)).toBe(3);
+
     reader.offset = 0;
+
     expect(reader.read(u8)).toBe(1);
+
     for (const offset of [-1, 1.5, 4]) {
       expect(() => (reader.offset = offset)).toThrow(RangeError);
     }
+
     expect(reader.offset).toBe(1);
   });
 
   it("decode bytes of a Buffer to Buffers", () => {
     const parser = bin().u8("n").field("b", bytes("n"));
     const input = Buffer.from([2, 7, 8]);
+
     expect(Buffer.isBuffer(parser.decode(input).b)).toBe(true);
     expect(Buffer.isBuffer(new Reader(input).read(parser).b)).toBe(true);
   });
@@ -200,8 +214,11 @@ describe("Readers", () => {
     const shared = new Uint8Array(new SharedArrayBuffer(5));
     shared.set(hex("03 616263 09"));
     const parser = bin().field("s", string(u8)).u8("x");
+
     expect(parser.decode(shared)).toStrictEqual({ s: "abc", x: 9 });
+
     const reader = new Reader(shared, 4);
+
     expect(reader.read(u8)).toBe(9);
   });
 });

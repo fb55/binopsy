@@ -43,7 +43,9 @@ describe("Enums", () => {
     expect(enumOf.reject).toBeTypeOf("symbol");
     expect(enumOf.keep).toBeTypeOf("symbol");
     expect(enumOf.reject).not.toBe(enumOf.keep);
+
     const codec = enumOf(u8, ["reject", "keep"], "keep");
+
     expect(codec.decode(hex("ff"))).toBe("keep");
     expect(() => define(u8, ["reject", "keep"], Symbol("enumOf.keep"))).toThrow(
       /fallback/u,
@@ -58,10 +60,13 @@ describe("Enums", () => {
       )
       .field("tail", bits(3));
     await roundtrip(packed, "2a", { head: 1, kind: "ack", tail: 2 });
+
     expect(packed.size).toBe(1);
+
     const tag = enumOf(string(u8), { A: "a", Longer: "long" }, enumOf.reject);
     await roundtrip(tag, "04 6c 6f 6e 67", "long");
     const fixed = define(u8, ["data", "ack"], enumOf.reject);
+
     expect(fixed.sizeOf("unknown")).toBe(1);
   });
 
@@ -114,7 +119,9 @@ describe("Enums", () => {
   it("keep unknown raw values and use the inner encoder's checks", async () => {
     const open = enumOf(u8, { 1: "data", 2: "ack" }, enumOf.keep);
     await roundtrip(open, "1f", 31);
+
     expect(open.decode(open.encode(1))).toBe("data");
+
     encodeFails(open, "other", /unknown value other/u);
     encodeFails(open, 256, /expected u8/u);
     encodeFails(open, -1, /expected u8/u);
@@ -130,13 +137,19 @@ describe("Enums", () => {
 
   it("fallback to a declared value and re-encode its canonical raw value", async () => {
     const kind = enumOf(u8, Kind, Kind.Unknown);
+
     expect(kind.decode(hex("ff"))).toBe(Kind.Unknown);
     expect([...kind.encode(kind.decode(hex("ff")))]).toStrictEqual([0]);
+
     encodeFails(kind, 255, /unknown value 255/u);
     const flag = enumOf(u8, [false, true], false);
+
     expect(flag.decode(hex("ff"))).toBe(false);
+
     const name = enumOf(u8, { 7: "unknown", 8: "data" }, "unknown");
+
     expect([...name.encode(name.decode(hex("ff")))]).toStrictEqual([7]);
+
     await roundtrip(name, "08", "data");
   });
 
@@ -161,6 +174,7 @@ describe("Enums", () => {
       { prefix: 0, kind: "typo", after: 7 },
       /unknown value typo in `kind`/u,
     );
+
     expect(record.sizeOf({ prefix: 0, kind: "data", after: 7 })).toBe(4);
   });
 
@@ -178,6 +192,7 @@ describe("Enums", () => {
       const value = { head: 0, kind: "high" as const, tail: 0, after: 9 };
       const wire = bitOrder === "msb" ? "01 00 09" : "00 01 09";
       await roundtrip(record, wire, value);
+
       expect(record.size).toBe(3);
       expect(record.pick("kind", "after").decode(hex(wire))).toStrictEqual({
         kind: "high",
@@ -275,6 +290,7 @@ describe("Enums", () => {
       .field("skip", map(bits(4), { decode: conversion }))
       .field("want", bits(4))
       .pick("want");
+
     expect(picked.decode(hex("12"))).toStrictEqual({ want: 2 });
     expect(conversion).not.toHaveBeenCalled();
   });
@@ -299,6 +315,7 @@ describe("Enums", () => {
 
   it("look up raw values by position only for integer codecs", () => {
     const codec = define(string(1), ["a", "b"], enumOf.reject);
+
     expect(() => codec.decode(hex("31"))).toThrow(/unknown value 1/u);
   });
 
@@ -309,8 +326,10 @@ describe("Enums", () => {
     expect(() => enumOf(u8, { 1: "data", 2: "data" }, enumOf.reject)).toThrow(
       'enumOf: duplicate name "data" for raw values 1 and 2',
     );
+
     const holes: string[] = ["a"];
     holes.length = 3;
+
     expect(() => enumOf(u8, holes, enumOf.reject)).toThrow(/array hole at 1/u);
     expect(() => define(u8, [], enumOf.reject)).toThrow("enumOf: no values");
     expect(() => define(u8, { 1: "data" }, "other")).toThrow(
@@ -323,11 +342,15 @@ describe("Enums", () => {
       "enumOf: a policy is needed: bits(2) value 3 has no name (enumOf.reject, enumOf.keep or a fallback value)",
     );
     expect(() => define(u16le, ["a", "b"])).toThrow(/a policy is needed/u);
+
     const complete = Array.from({ length: 256 }, (_, i) => `v${i}`);
+
     expect(define(u8, complete).decode(hex("ff"))).toBe("v255");
+
     const signed = Object.fromEntries(
       complete.map((name, i) => [i - 128, name]),
     );
+
     expect(define(i8, signed).decode(hex("80"))).toBe("v0");
     expect(() => define(bits(2), { 5: "bad" }, enumOf.reject)).toThrow(
       "enumOf: raw value 5 is outside bits(2), which holds 0..3",
@@ -363,16 +386,18 @@ describe("Enums", () => {
     "recognize complete 32-value %s tables at runtime",
     async (form) => {
       const names = Array.from({ length: 32 }, (_, i) => `v${i}`);
-      const table = (values: readonly string[]) =>
-        form === "tuple"
+      function table(values: readonly string[]) {
+        return form === "tuple"
           ? values
           : Object.fromEntries<string | number>(
               values.map((name, i) =>
                 form === "numeric" ? [i, name] : [name, i],
               ),
             );
+      }
       const codec = bin().field("value", define(bits(5), table(names)));
       await roundtrip(codec, "f8", { value: form === "named" ? 31 : "v31" });
+
       expect(() => define(bits(5), table(names.slice(0, -1)))).toThrow(
         /value 31 has no name/u,
       );
@@ -385,7 +410,9 @@ describe("Enums", () => {
       decode: (b) => ({ value: b[0], bytesRead: 1 }),
     });
     const codec = enumOf(read, ["data", "ack"], enumOf.reject);
+
     expect(codec.decode(hex("01"))).toBe("ack");
+
     encodeFails(codec, "data", /only be decoded/u);
     const contextual = bin()
       .u8("length")

@@ -15,7 +15,7 @@ import {
 /**
  * Bytes from hex digits (spaces are ignored).
  *
- * @param text The hex digits.
+ * @param text - The hex digits.
  * @returns A `Uint8Array` of the bytes (not a `Buffer`).
  */
 export function hex(text: string): Uint8Array {
@@ -25,8 +25,8 @@ export function hex(text: string): Uint8Array {
 /**
  * Decodes the values in `chunks` as a stream.
  *
- * @param codec The codec of the values.
- * @param chunks The chunks of bytes.
+ * @param codec - The codec of the values.
+ * @param chunks - The chunks of bytes.
  * @returns The decoded values.
  */
 export async function collect<O>(
@@ -41,7 +41,7 @@ export async function collect<O>(
 /**
  * Each byte of `bytes` as a chunk of its own.
  *
- * @param bytes The bytes to split.
+ * @param bytes - The bytes to split.
  * @returns The chunks, of one byte each.
  */
 export function bytewise(bytes: Uint8Array): Uint8Array[] {
@@ -54,9 +54,9 @@ export type Standalone = Codec<unknown, never>;
 /**
  * Checks decoding directly and from chunks of one byte.
  *
- * @param codec The codec to check.
- * @param wire The encoded bytes.
- * @param value The expected decoded value.
+ * @param codec - The codec to check.
+ * @param wire - The encoded bytes.
+ * @param value - The expected decoded value.
  */
 export async function decodes(
   codec: Standalone,
@@ -64,6 +64,7 @@ export async function decodes(
   value: unknown,
 ): Promise<void> {
   expect(codec.decode(wire)).toStrictEqual(value);
+
   // Streams have no values of no bytes.
   if (wire.length > 0) {
     await expect(collect(codec, bytewise(wire))).resolves.toStrictEqual([
@@ -76,10 +77,10 @@ export async function decodes(
  * Checks that `codec` decodes `bytes` (hex) to `value`, also when a `Reader`
  * steps over it and from chunks of one byte, and encodes `input` to them.
  *
- * @param codec The codec to check.
- * @param bytes The encoded value, as hex digits.
- * @param value The decoded value.
- * @param input The value to encode (by default, `value`).
+ * @param codec - The codec to check.
+ * @param bytes - The encoded value, as hex digits.
+ * @param value - The decoded value.
+ * @param input - The value to encode (by default, `value`).
  */
 export async function roundtrip(
   codec: Standalone,
@@ -89,10 +90,13 @@ export async function roundtrip(
 ): Promise<void> {
   const wire = hex(bytes);
   await decodes(codec, wire, value);
+
   expect((codec as Codec<unknown, unknown>).encode(input)).toStrictEqual(wire);
   expect((codec as Codec<unknown, unknown>).sizeOf(input)).toBe(wire.length);
+
   const reader = new Reader(wire);
   reader.read(bin().field("value", codec).pick());
+
   expect(reader.offset).toBe(wire.length);
 }
 
@@ -108,8 +112,8 @@ export interface Failure {
 /**
  * An asymmetric matcher of a `DecodeError` with the properties of `failure`.
  *
- * @param failure The properties the error has.
- * @param failure.message A pattern its message matches.
+ * @param failure - The properties the error has.
+ * @param failure.message - A pattern its message matches.
  * @returns The matcher (typed as an `Error`, for `toThrow`).
  */
 export function decodeError({ message, ...failure }: Failure): Error {
@@ -124,9 +128,9 @@ export function decodeError({ message, ...failure }: Failure): Error {
  * Checks that decoding `bytes` (hex) fails as `failure`, also in a `Reader`
  * (which stays where it was) and from chunks of one byte.
  *
- * @param codec The codec to check.
- * @param bytes The input, as hex digits.
- * @param failure The properties the error has.
+ * @param codec - The codec to check.
+ * @param bytes - The input, as hex digits.
+ * @param failure - The properties the error has.
  */
 export async function decodeFails(
   codec: Standalone,
@@ -135,8 +139,11 @@ export async function decodeFails(
 ): Promise<void> {
   const wire = hex(bytes);
   const error = decodeError(failure);
+
   expect(() => codec.decode(wire)).toThrow(error);
+
   const reader = new Reader(wire);
+
   expect(() => reader.read(codec)).toThrow(error);
   expect(reader.offset).toBe(0);
   await expect(collect(codec, bytewise(wire))).rejects.toThrow(error);
@@ -146,16 +153,19 @@ export async function decodeFails(
  * Checks that encoding `value` fails with an `EncodeError` whose message
  * matches `message`.
  *
- * @param codec The codec to check.
- * @param value The value to encode.
- * @param message A pattern the error's message matches.
+ * @param codec - The codec to check.
+ * @param value - The value to encode.
+ * @param message - A pattern the error's message matches.
  */
 export function encodeFails(
   codec: Standalone,
   value: unknown,
   message: RegExp,
 ): void {
-  const encode = () => (codec as Codec<unknown, unknown>).encode(value);
+  function encode() {
+    return (codec as Codec<unknown, unknown>).encode(value);
+  }
+
   expect(encode).toThrow(EncodeError);
   expect(encode).toThrow(message);
 }
@@ -163,7 +173,7 @@ export function encodeFails(
 /**
  * Runs a Node.js process with `args`; returns its output.
  *
- * @param args The arguments of `node`.
+ * @param args - The arguments of `node`.
  * @returns The standard output of the process, as plain text (also where
  *   colors are forced, as in CI).
  */

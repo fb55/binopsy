@@ -7,8 +7,8 @@ import { observe, sample } from "./scenarios.mjs";
 
 /**
  * Projects native bookkeeping fields away, without changing timed results.
- * @param actual Native value.
- * @param expected Canonical value, always a small verification sample.
+ * @param actual - Native value.
+ * @param expected - Canonical value, always a small verification sample.
  * @returns Canonical shape, preserving all requested fields.
  */
 function project(actual, expected) {
@@ -27,8 +27,8 @@ function project(actual, expected) {
 /**
  * Checks all branches and counts on small values, and one value of the timed
  * size, from sliced input buffers.
- * @param library Library name.
- * @param scenario Scenario name.
+ * @param library - Library name.
+ * @param scenario - Scenario name.
  */
 function verify(library, scenario) {
   for (const [small, count] of [
@@ -40,10 +40,10 @@ function verify(library, scenario) {
 }
 
 /**
- * @param library Library name.
- * @param scenario Scenario name.
- * @param small Whether to use the small numeric array.
- * @param count How many samples to check.
+ * @param library - Library name.
+ * @param scenario - Scenario name.
+ * @param small - Whether to use the small numeric array.
+ * @param count - How many samples to check.
  */
 function verifySamples(library, scenario, small, count) {
   const adapter = create(library, scenario, small);
