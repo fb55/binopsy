@@ -35,7 +35,6 @@ jobs:
         node:
           - 22
           - 24
-          - 26
           - lts/*
 
     steps:
