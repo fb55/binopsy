@@ -1,3 +1,4 @@
+/* oxlint-disable max-classes-per-file -- One small class per codec. */
 import {
   Codec,
   fillIn,

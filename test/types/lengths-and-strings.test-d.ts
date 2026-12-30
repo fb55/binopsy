@@ -13,9 +13,11 @@ import {
 } from "../../src/index.ts";
 
 // Generic functions can pass lengths on.
+// oxlint-disable-next-line typescript/explicit-module-boundary-types -- The test checks the inferred type.
 export function genericLength<T>(n: Length<T>) {
   return sized(n, array(bytes(n), n));
 }
+// oxlint-disable-next-line typescript/explicit-module-boundary-types -- The test checks the inferred type.
 export function genericString<T>(n: Length<T>) {
   return string(n);
 }

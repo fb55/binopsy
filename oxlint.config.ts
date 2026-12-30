@@ -123,7 +123,6 @@ export default defineConfig({
       "no-ternary",
       "no-nested-ternary",
       "unicorn/no-nested-ternary",
-      "unicorn/no-array-reduce",
       "no-await-in-loop",
       "promise/avoid-new",
       "promise/prefer-await-to-then",
@@ -134,15 +133,14 @@ export default defineConfig({
     ),
     // Async functions without `await` return their values and errors as promises.
     ...off("require-await", "typescript/require-await"),
-    // Ceilings at today's largest in src: `decodeWith` (custom.ts), the stream's
-    // decoder (stream.ts), a function of bits.ts, and codecs.ts. Lower them as code is split.
-    "max-params": ["error", 6],
+    // Ceilings on the size of functions and files. Three functions have 33 statements.
+    "max-params": ["error", 5],
     "max-statements": ["error", 33],
     "max-lines-per-function": [
       "error",
-      { max: 71, skipBlankLines: true, skipComments: true },
+      { max: 60, skipBlankLines: true, skipComments: true },
     ],
-    "max-classes-per-file": ["error", 10],
+    "max-classes-per-file": ["error", 3],
     // Files over 500 lines need a strong reason.
     "max-lines": [
       "error",
@@ -168,7 +166,7 @@ export default defineConfig({
       "import/exports-last",
       "import/no-relative-parent-imports",
     ),
-    // The formatter writes hex digits in lowercase.
+    // Contradicts oxfmt, which writes hex digits in lowercase.
     ...off("unicorn/number-literal-case"),
     // TypeScript has the types (and infers them for readonly values and assertions).
     ...off(
@@ -190,15 +188,18 @@ export default defineConfig({
     ),
     // Functions converting values declare the types they convert.
     ...off("unicorn/prefer-native-coercion-functions"),
-    // Tests: tables of cases, assertions in helpers, and `toBe(true)` (stricter than `toBeTruthy()`).
+    // Tests: tables of cases, and assertions in helpers.
     ...off(
       "vitest/prefer-expect-assertions",
       "vitest/require-test-timeout",
       "vitest/no-conditional-in-test",
-      "vitest/no-importing-vitest-globals",
       "vitest/require-hook",
       "vitest/max-expects",
+      // Contradicts vitest/prefer-importing-vitest-globals.
+      "vitest/no-importing-vitest-globals",
+      // Contradicts vitest/valid-title.
       "vitest/prefer-describe-function-title",
+      // Contradict vitest/prefer-strict-boolean-matchers.
       "vitest/prefer-to-be-truthy",
       "vitest/prefer-to-be-falsy",
     ),
@@ -243,10 +244,7 @@ export default defineConfig({
     {
       // Tests rely on inferred types (codecs' types are long).
       files: ["test/**"],
-      rules: off(
-        "typescript/explicit-function-return-type",
-        "typescript/explicit-module-boundary-types",
-      ),
+      rules: off("typescript/explicit-function-return-type"),
     },
     {
       // Type tests assert with `@ts-expect-error` too (whose values have error types).

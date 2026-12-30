@@ -101,6 +101,7 @@ export class Bits extends Codec<number> {
    * @param output - The names of the fields in the object.
    * @returns The index of the last entry of the run.
    */
+  // oxlint-disable-next-line max-params -- The parser compiler passes its state in arguments.
   decodeRun(
     g: Gen,
     entries: readonly Entry[],
@@ -153,6 +154,7 @@ export class Bits extends Codec<number> {
    * @param computed - The variables of computed fields, by name.
    * @returns The index of the last entry of the run.
    */
+  // oxlint-disable-next-line max-lines-per-function -- The steps share the names in the generated code.
   encodeRun(
     g: Gen,
     entries: readonly Entry[],
@@ -290,6 +292,7 @@ function extract(
   const bytes = Array.from({ length: span }, (_, k) =>
     order === "msb" ? byte(k) : byte(span - 1 - k),
   );
+  // oxlint-disable-next-line unicorn/no-array-reduce -- Each byte wraps the expression before it.
   const value = bytes.reduce((acc, b) => `(${acc}) * 256 + ${b}`);
   return `Math.floor((${value}) / ${2 ** shift}) % ${2 ** width}`;
 }

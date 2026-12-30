@@ -402,6 +402,7 @@ interface Cases {
  * @returns An object expression, or the variable holding the object.
  */
 function objectCases(g: Gen, parts: readonly Piece[], into?: string): string {
+  // oxlint-disable-next-line unicorn/no-array-reduce -- A product.
   const combinations = parts.reduce(
     (n, part) => ("name" in part ? n : n * (part as Cases).cases.length),
     1,
