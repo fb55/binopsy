@@ -186,8 +186,6 @@ export default defineConfig({
       "typescript/ban-types",
       "no-redeclare",
     ),
-    // Functions converting values declare the types they convert.
-    ...off("unicorn/prefer-native-coercion-functions"),
     // Tests: tables of cases, and assertions in helpers.
     ...off(
       "vitest/prefer-expect-assertions",
@@ -231,9 +229,9 @@ export default defineConfig({
       ),
     },
     {
-      // Statement counts and lengths of test suites and benchmarks say little.
+      // The lengths of test suites and benchmarks say little.
       files: ["test/**", "bench/**"],
-      rules: off("max-statements", "max-lines-per-function"),
+      rules: off("max-lines-per-function"),
     },
     {
       // The codecs, one class per kind; `Parser`, whose methods each add a
@@ -249,12 +247,7 @@ export default defineConfig({
     {
       // Type tests assert with `@ts-expect-error` too (whose values have error types).
       files: ["test/types/**", "test/package/**"],
-      rules: off(
-        "vitest/expect-expect",
-        "typescript/no-unsafe-assignment",
-        "typescript/no-unsafe-call",
-        "typescript/no-unsafe-return",
-      ),
+      rules: off("vitest/expect-expect", "typescript/no-unsafe-return"),
     },
   ],
 });

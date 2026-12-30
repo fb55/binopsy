@@ -63,6 +63,7 @@ describe("Lengths, conditions and functions", () => {
   it("read the fields of the parser before outer fields", () => {
     const Shadow = bin<{ count: number }>().field(
       "count",
+      // oxlint-disable-next-line unicorn/prefer-native-coercion-functions -- The parameter types are what the test needs.
       map(u8, { decode: (n) => String(n), encode: (s: string) => Number(s) }),
     );
     // @ts-expect-error The parser's `count` is a string.
@@ -171,6 +172,7 @@ describe("Lengths, conditions and functions", () => {
   it("see the values being encoded too", () => {
     const Time = map(u8, {
       decode: (n) => new Date(n),
+      // oxlint-disable-next-line unicorn/prefer-native-coercion-functions -- The parameter types are what the test needs.
       encode: (s: string) => Number(s),
     });
     bin()
@@ -179,6 +181,7 @@ describe("Lengths, conditions and functions", () => {
         "data",
         array(
           // @ts-expect-error `time` is a string when encoding.
+          // oxlint-disable-next-line typescript/no-unsafe-call -- The value has an error type, as the comment above expects.
           bytes((o) => o.time.getTime()),
           1,
         ),

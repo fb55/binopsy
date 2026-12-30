@@ -192,6 +192,7 @@ describe("Bit codecs", () => {
     // @ts-expect-error Bit fields remain required.
     record.encode({ a: 1 });
     // @ts-expect-error Bit fields use field(name, bits(width)).
+    // oxlint-disable-next-line typescript/no-unsafe-call -- The value has an error type, as the comment above expects.
     bin().bits("a", 3);
   });
 });
