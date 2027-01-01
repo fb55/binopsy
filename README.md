@@ -626,6 +626,6 @@ An error that a function of yours throws, or that you give to `fail`, is the `ca
 
 TypeScript may miss a misspelled option in a union of option objects (`cond ? { terminator: 0 } : { padRight: 0 }`); options are also checked when a codec is defined.
 
-See [CHANGELOG.md](CHANGELOG.md) for changes.
+The [releases](https://github.com/fb55/binopsy/releases) list what changed.
 
 **License: MIT**
