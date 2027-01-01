@@ -30,8 +30,7 @@
     "url": "https://github.com/fb55/binopsy?sponsor=1"
   },
   "files": [
-    "lib",
-    "CHANGELOG.md"
+    "lib"
   ],
   "type": "module",
   "sideEffects": false,
