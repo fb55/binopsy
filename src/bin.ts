@@ -883,6 +883,7 @@ export class Parser extends Codec<Obj> {
    * @param object - The variable of the object.
    * @param supplied - The variables of fields computed around it, by name.
    */
+  // oxlint-disable-next-line max-lines-per-function -- One case per kind of entry.
   encodeFields(
     g: Gen,
     object: string,

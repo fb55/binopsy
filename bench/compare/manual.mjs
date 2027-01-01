@@ -17,6 +17,7 @@ export function bufferOf(v) {
  */
 export function manual(name) {
   return {
+    // oxlint-disable-next-line max-statements -- One case per scenario.
     decode(bytes) {
       const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
       let o = 0;
@@ -152,6 +153,7 @@ export function manual(name) {
         }
       }
     },
+    // oxlint-disable-next-line max-statements -- One case per scenario.
     encode(value) {
       const size = encodedSize(name, value);
       const bytes = new Uint8Array(size);

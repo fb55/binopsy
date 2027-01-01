@@ -76,6 +76,7 @@ export async function names(
   return kinds;
 }
 // @ts-expect-error internals are not part of the types
+// oxlint-disable-next-line typescript/no-unsafe-assignment -- The value has an error type, as the comment above expects.
 export const internal = Packet.emitRead;
 
 export const packed = bin()

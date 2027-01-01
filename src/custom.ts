@@ -104,6 +104,7 @@ type Decode = CustomOptions<unknown>["decode"];
  * @param size - The size of every value, or `NaN` if it varies.
  * @returns The result of `decode` for `bytes[start..end]`, checked.
  */
+// oxlint-disable-next-line max-params -- An object for the arguments would be allocated for each value.
 function decodeWith(
   decode: Decode,
   bytes: Uint8Array,
